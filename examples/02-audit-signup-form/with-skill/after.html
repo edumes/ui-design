@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up · Acme Projects</title>
+  <meta name="description" content="Create your Acme Projects account and start managing projects with your team.">
+  <style>
+    /* ---------- Tokens ----------
+       Colors: HSL ramps (cool greys, indigo brand, semantic hues).
+       Spacing: 4 · 8 · 12 · 16 · 24 · 32 · 48 px (each step >= ~25% apart).
+       Type:    0.75 (badge caps) · 0.875 · 1 · 1.5 · 1.75 rem.            */
+    :root {
+      --bg: hsl(228, 33%, 97%);
+      --surface: hsl(0, 0%, 100%);
+      --text: hsl(230, 32%, 13%);
+      --muted: hsl(229, 14%, 40%);
+      --border: hsl(226, 24%, 89%);          /* decorative: card edge, empty meter */
+      --border-input: hsl(226, 12%, 54%);    /* control boundaries: >= 3:1 on surface */
+      --accent: hsl(243, 75%, 59%);
+      --accent-hover: hsl(243, 65%, 50%);
+      --accent-soft: hsl(240, 100%, 97%);
+      --on-accent: hsl(0, 0%, 100%);
+      --badge-bg: hsl(240, 90%, 92%);
+      --badge-text: hsl(243, 60%, 36%);
+      --danger: hsl(357, 68%, 44%);
+      --danger-soft: hsl(0, 85%, 96%);
+      --success: hsl(142, 72%, 27%);
+      --warn: hsl(26, 94%, 37%);
+
+      --aside-text: hsl(0, 0%, 100%);
+      --aside-muted: hsl(240, 100%, 94%);    /* >= 4.5:1 even on the lightest gradient stop */
+      --aside-subtle: hsl(240, 70%, 85%);
+      --aside-rule: hsl(240, 60%, 70%);
+
+      --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
+      --fs-xs: .75rem; --fs-sm: .875rem; --fs-md: 1rem; --fs-lg: 1.5rem; --fs-xl: 1.75rem;
+
+      --radius: 8px;
+      --radius-lg: 16px;
+      --ring: 0 0 0 3px hsla(243, 75%, 59%, .35);
+      --shadow: 0 1px 2px hsla(225, 43%, 11%, .05), 0 8px 24px hsla(225, 43%, 11%, .07);
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: hsl(233, 39%, 9%);
+        --surface: hsl(231, 35%, 13%);
+        --text: hsl(230, 45%, 94%);
+        --muted: hsl(229, 20%, 72%);
+        --border: hsl(230, 29%, 24%);
+        --border-input: hsl(230, 16%, 48%);
+        --accent: hsl(243, 100%, 76%);
+        --accent-hover: hsl(243, 100%, 83%);
+        --accent-soft: hsl(238, 35%, 20%);
+        --on-accent: hsl(233, 39%, 9%);
+        --badge-bg: hsl(240, 40%, 30%);
+        --badge-text: hsl(243, 100%, 90%);
+        --danger: hsl(358, 100%, 74%);
+        --danger-soft: hsl(345, 38%, 16%);
+        --success: hsl(142, 69%, 58%);
+        --warn: hsl(43, 96%, 56%);
+        --ring: 0 0 0 3px hsla(243, 100%, 76%, .45);
+        --shadow: 0 1px 2px hsla(0, 0%, 0%, .3), 0 8px 24px hsla(0, 0%, 0%, .35);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font: var(--fs-md)/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    a { color: var(--accent); text-underline-offset: 2px; }
+    a:hover { color: var(--accent-hover); }
+    /* One focus style everywhere; outlines survive Windows forced-colors mode, box-shadows do not. */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    /* ---------- Layout ---------- */
+    .page {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      min-height: 100vh;
+    }
+    .aside {
+      background: linear-gradient(160deg, hsl(243, 75%, 59%) 0%, hsl(244, 58%, 41%) 60%, hsl(242, 47%, 20%) 100%);
+      color: var(--aside-text);
+      padding: var(--s-7) clamp(var(--s-5), 4vw, var(--s-7));
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-6);
+    }
+    .main {
+      padding: var(--s-7) var(--s-4);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: clamp(var(--s-5), 5vw, var(--s-6));
+    }
+
+    /* ---------- Brand panel (supporting, so it sits below the form heading in weight) ---------- */
+    .brand { display: flex; align-items: center; gap: var(--s-3); font-weight: 700; color: var(--aside-text); text-decoration: none; }
+    .brand:hover { color: var(--aside-text); }
+    .brand:focus-visible { outline-color: var(--aside-text); }
+    .brand svg { flex: none; }
+    .aside-title { font-size: var(--fs-lg); font-weight: 700; line-height: 1.25; margin: 0 0 var(--s-3); letter-spacing: -.01em; max-width: 22ch; }
+    .aside-lede { margin: 0; color: var(--aside-muted); max-width: 40ch; }
+    .perks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); max-width: 44ch; }
+    .perks li { display: flex; gap: var(--s-3); align-items: flex-start; color: var(--aside-muted); }
+    .perks strong { color: var(--aside-text); font-weight: 600; }
+    .perks svg { flex: none; margin-top: 2px; }
+    .quote {
+      margin: auto 0 0;
+      border-top: 1px solid var(--aside-rule);
+      padding-top: var(--s-5);
+      max-width: 44ch;
+    }
+    .quote blockquote { margin: 0 0 var(--s-2); color: var(--aside-text); }
+    .quote figcaption { color: var(--aside-subtle); font-size: var(--fs-sm); }
+
+    /* ---------- Form ---------- */
+    .card h1 { margin: 0 0 var(--s-1); font-size: var(--fs-xl); line-height: 1.2; letter-spacing: -.01em; }
+    .signin { margin: 0 0 var(--s-5); color: var(--muted); font-size: var(--fs-sm); }
+    form { display: grid; gap: var(--s-5); }
+    fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    legend, .field-label {
+      display: block;
+      font-weight: 600;
+      font-size: var(--fs-sm);
+      margin-bottom: var(--s-2);
+      padding: 0;
+    }
+    .optional { font-weight: 400; color: var(--muted); }
+    .field { display: grid; align-content: start; }
+    .hint { font-size: var(--fs-sm); color: var(--muted); margin: var(--s-2) 0 0; }
+
+    input[type="text"], input[type="email"], input[type="password"], select {
+      width: 100%;
+      font: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-input);
+      border-radius: var(--radius);
+      padding: var(--s-2) var(--s-3);
+      min-height: 44px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23808598' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right var(--s-4) center;
+      padding-right: var(--s-6);
+    }
+    input::placeholder { color: var(--muted); }
+    /* Transparent outline keeps a visible ring in forced-colors mode; the box-shadow is the normal look. */
+    input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, select:focus { outline: 2px solid transparent; outline-offset: 0; border-color: var(--accent); box-shadow: var(--ring); }
+    [aria-invalid="true"] { border-color: var(--danger) !important; }
+    [aria-invalid="true"]:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 30%, transparent); }
+
+    .error {
+      display: none;
+      align-items: flex-start;
+      gap: var(--s-2);
+      color: var(--danger);
+      font-size: var(--fs-sm);
+      margin: var(--s-2) 0 0;
+    }
+    .error.visible { display: flex; }
+    .error::before {
+      content: "!"; flex: none; display: inline-grid; place-items: center;
+      width: 16px; height: 16px; margin-top: 2px; border-radius: 50%;
+      background: var(--danger); color: var(--surface); font-size: var(--fs-xs); font-weight: 700;
+    }
+    /* When the error repeats the hint's rule, show only the error. */
+    .field:has(.error.visible) .hint.replaceable { display: none; }
+
+    /* Password */
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 72px; }
+    .toggle-pw {
+      position: absolute; top: 50%; right: var(--s-1); transform: translateY(-50%);
+      font: inherit; font-size: var(--fs-sm); font-weight: 600;
+      min-height: 36px; padding: 0 var(--s-3);
+      background: transparent; border: 0; color: var(--accent);
+      border-radius: 6px; cursor: pointer;
+    }
+    .toggle-pw:hover { background: var(--accent-soft); }
+    .strength { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-2); }
+    .strength-bar { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-1); }
+    .strength-bar span { height: 4px; border-radius: 2px; background: var(--border); transition: background .2s; }
+    .strength-label { font-size: var(--fs-sm); color: var(--muted); min-width: 64px; text-align: right; }
+    .strength[data-score="1"] .strength-bar span:nth-child(-n+1) { background: var(--danger); }
+    .strength[data-score="2"] .strength-bar span:nth-child(-n+2) { background: var(--warn); }
+    .strength[data-score="3"] .strength-bar span:nth-child(-n+3) { background: var(--success); }
+    .strength[data-score="4"] .strength-bar span:nth-child(-n+4) { background: var(--success); }
+
+    /* Plans: stacked rows with native radios (conventional, keyboard-friendly, fits any width) */
+    .plans { display: grid; gap: var(--s-3); }
+    .plan {
+      display: flex; gap: var(--s-3); align-items: flex-start;
+      padding: var(--s-4);
+      border: 1px solid var(--border-input);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .plan:hover { border-color: var(--accent); }
+    .plan:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+    .plan:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .plan input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); cursor: pointer; }
+    .plan input:focus-visible { outline: none; }
+    .plans.invalid .plan { border-color: var(--danger); }
+    .plan-body { flex: 1; min-width: 0; display: grid; gap: var(--s-1); }
+    .plan-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: var(--s-3); }
+    .plan-name { font-weight: 600; display: inline-flex; align-items: center; gap: var(--s-2); }
+    .plan-price { font-weight: 600; white-space: nowrap; }
+    .plan-price small { font-size: var(--fs-sm); font-weight: 400; color: var(--muted); }
+    .plan-desc { font-size: var(--fs-sm); color: var(--muted); }
+    .plan-trial { display: flex; align-items: center; gap: var(--s-1); font-size: var(--fs-sm); color: var(--success); font-weight: 600; }
+    .plan-trial svg { flex: none; }
+    .badge {
+      background: var(--badge-bg); color: var(--badge-text);
+      font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+      padding: 0 var(--s-2); border-radius: 999px; line-height: 1.6;
+    }
+
+    /* Checkboxes */
+    .checks { display: grid; gap: var(--s-4); }
+    .check { display: flex; gap: var(--s-3); align-items: flex-start; font-size: var(--fs-sm); }
+    .check input {
+      flex: none; width: 18px; height: 18px; margin: 2px 0 0;
+      accent-color: var(--accent); cursor: pointer;
+    }
+    .check label { cursor: pointer; }
+    .check-group .error { margin-left: 30px; }
+
+    /* Submit */
+    .submit {
+      font: inherit; font-weight: 600;
+      width: 100%; min-height: 48px;
+      border: 0; border-radius: var(--radius);
+      background: var(--accent); color: var(--on-accent);
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--s-3);
+      transition: background .15s, transform .05s;
+    }
+    .submit:hover { background: var(--accent-hover); }
+    .submit:active { transform: translateY(1px); }
+    .submit[aria-disabled="true"] { opacity: .75; cursor: progress; }
+    .spinner {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 2px solid currentColor; border-right-color: transparent;
+      animation: spin .7s linear infinite; display: none;
+    }
+    .submit[aria-disabled="true"] .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .form-alert {
+      display: none;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+      border-radius: var(--radius);
+      padding: var(--s-3) var(--s-4);
+      font-size: var(--fs-sm);
+    }
+    .form-alert.visible { display: block; }
+
+    /* Success */
+    .success { text-align: center; padding: var(--s-5) 0; }
+    .success[hidden] { display: none; }
+    .success-icon {
+      width: 64px; height: 64px; margin: 0 auto var(--s-4); border-radius: 50%;
+      display: grid; place-items: center;
+      background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success);
+    }
+    .success h1 { margin-bottom: var(--s-2); }
+    .success p { color: var(--muted); margin: 0 auto var(--s-3); max-width: 40ch; }
+    .success strong { color: var(--text); font-weight: 600; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 900px) {
+      .page { grid-template-columns: 1fr; }
+      .aside { padding: var(--s-4); gap: var(--s-2); }
+      .aside .aside-lede, .aside .perks, .aside .quote { display: none; }
+      .aside-title { font-size: var(--fs-md); font-weight: 600; margin: 0; max-width: none; color: var(--aside-muted); }
+      .main { padding: var(--s-5) var(--s-4) var(--s-7); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation-duration: 1.5s !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <aside class="aside" aria-label="About Acme Projects">
+      <a class="brand" href="#">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#fff" fill-opacity=".15"/>
+          <rect x="7" y="8" width="5" height="16" rx="2" fill="#fff"/>
+          <rect x="14" y="8" width="5" height="10" rx="2" fill="#fff" fill-opacity=".8"/>
+          <rect x="21" y="8" width="5" height="13" rx="2" fill="#fff" fill-opacity=".6"/>
+        </svg>
+        Acme Projects
+      </a>
+      <div>
+        <p class="aside-title">Ship projects on time, together.</p>
+        <p class="aside-lede">Plan, track and deliver work in one place. Set up takes under two minutes.</p>
+      </div>
+      <ul class="perks">
+        <li>
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#fff" fill-opacity=".2"/><path d="M6 10.5l2.5 2.5L14 7.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><strong>Boards, timelines and lists</strong> to view work your way.</span>
+        </li>
+        <li>
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#fff" fill-opacity=".2"/><path d="M6 10.5l2.5 2.5L14 7.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><strong>Automations</strong> that handle the busywork.</span>
+        </li>
+        <li>
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#fff" fill-opacity=".2"/><path d="M6 10.5l2.5 2.5L14 7.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><strong>14-day free trial</strong> of Pro or Business. No credit card required.</span>
+        </li>
+      </ul>
+      <figure class="quote">
+        <blockquote>“We cut our planning meetings in half the first month we switched.”</blockquote>
+        <figcaption>Operations lead, 40-person design studio</figcaption>
+      </figure>
+    </aside>
+
+    <main class="main" id="main">
+      <div class="card">
+        <div id="form-view">
+          <h1>Create your account</h1>
+          <p class="signin">Already have an account? <a href="#">Sign in</a></p>
+
+          <form id="signup-form" action="#" method="post" novalidate>
+            <div class="form-alert" id="form-alert" role="alert" tabindex="-1"></div>
+
+            <div class="field">
+              <label class="field-label" for="fullName">Full name</label>
+              <input type="text" id="fullName" name="fullName" autocomplete="name" required
+                     aria-describedby="fullName-error">
+              <p class="error" id="fullName-error"></p>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="email">Email</label>
+              <input type="email" id="email" name="email" autocomplete="email" inputmode="email"
+                     autocapitalize="none" spellcheck="false"
+                     placeholder="you@company.com" required aria-describedby="email-error">
+              <p class="error" id="email-error"></p>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="password">Password</label>
+              <div class="password-wrap">
+                <input type="password" id="password" name="password" autocomplete="new-password"
+                       minlength="8" required aria-describedby="password-hint password-error">
+                <button type="button" class="toggle-pw" id="toggle-pw" aria-controls="password"><span id="toggle-pw-text">Show</span><span class="sr-only"> password</span></button>
+              </div>
+              <div class="strength" id="strength" data-score="0" aria-hidden="true">
+                <div class="strength-bar"><span></span><span></span><span></span><span></span></div>
+                <span class="strength-label" id="strength-label"></span>
+              </div>
+              <p class="hint replaceable" id="password-hint">At least 8 characters, with a letter and a number.</p>
+              <p class="error" id="password-error"></p>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="company">Workspace name</label>
+              <input type="text" id="company" name="company" autocomplete="organization" required
+                     aria-describedby="company-hint company-error">
+              <p class="hint" id="company-hint">Usually your company or team name. You can change it later.</p>
+              <p class="error" id="company-error"></p>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="teamSize">Team size <span class="optional">(optional)</span></label>
+              <select id="teamSize" name="teamSize" aria-describedby="teamSize-error">
+                <option value="" selected>Select…</option>
+                <option value="1">Just me</option>
+                <option value="2-10">2–10 people</option>
+                <option value="11-50">11–50 people</option>
+                <option value="51-200">51–200 people</option>
+                <option value="201-1000">201–1,000 people</option>
+                <option value="1000+">1,000+ people</option>
+              </select>
+              <p class="error" id="teamSize-error"></p>
+            </div>
+
+            <fieldset class="field" aria-describedby="plan-error">
+              <legend>Plan</legend>
+              <div class="plans" id="plans">
+                <label class="plan">
+                  <input type="radio" name="plan" value="free" required>
+                  <span class="plan-body">
+                    <span class="plan-head">
+                      <span class="plan-name">Free</span>
+                      <span class="plan-price">$0</span>
+                    </span>
+                    <span class="plan-desc">Up to 3 projects and 5 members.</span>
+                  </span>
+                </label>
+                <label class="plan">
+                  <input type="radio" name="plan" value="pro" checked>
+                  <span class="plan-body">
+                    <span class="plan-head">
+                      <span class="plan-name">Pro <span class="badge">Popular</span></span>
+                      <span class="plan-price">$12 <small>/ user / mo</small></span>
+                    </span>
+                    <span class="plan-desc">Unlimited projects, timelines and automations.</span>
+                    <span class="plan-trial"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Free for 14 days. No card needed.</span>
+                  </span>
+                </label>
+                <label class="plan">
+                  <input type="radio" name="plan" value="business">
+                  <span class="plan-body">
+                    <span class="plan-head">
+                      <span class="plan-name">Business</span>
+                      <span class="plan-price">$24 <small>/ user / mo</small></span>
+                    </span>
+                    <span class="plan-desc">SSO, advanced permissions and priority support.</span>
+                    <span class="plan-trial"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Free for 14 days. No card needed.</span>
+                  </span>
+                </label>
+              </div>
+              <p class="error" id="plan-error"></p>
+            </fieldset>
+
+            <div class="checks">
+              <div class="check">
+                <input type="checkbox" id="newsletter" name="newsletter" value="yes">
+                <label for="newsletter">Email me product tips about once a month.</label>
+              </div>
+              <div class="check-group">
+                <div class="check">
+                  <input type="checkbox" id="terms" name="terms" value="accepted" required aria-describedby="terms-error">
+                  <label for="terms">I agree to the <a href="#" target="_blank" rel="noopener">Terms of Service<span class="sr-only"> (opens in a new tab)</span></a> and <a href="#" target="_blank" rel="noopener">Privacy Policy<span class="sr-only"> (opens in a new tab)</span></a>.</label>
+                </div>
+                <p class="error" id="terms-error"></p>
+              </div>
+            </div>
+
+            <button type="submit" class="submit" id="submit">
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="submit-label">Start free Pro trial</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="success" id="success-view" tabindex="-1" hidden>
+          <div class="success-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h1>Check your inbox</h1>
+          <p id="success-message"></p>
+          <p>Can’t find it? Check your spam folder, or <a href="#" id="start-over">use a different email</a>.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var form = document.getElementById('signup-form');
+    var alertBox = document.getElementById('form-alert');
+    var submitBtn = document.getElementById('submit');
+    var submitLabel = document.getElementById('submit-label');
+    var plansBox = document.getElementById('plans');
+
+    var PLAN_NAMES = { free: 'Free', pro: 'Pro', business: 'Business' };
+    var SUBMIT_LABELS = { free: 'Create free account', pro: 'Start free Pro trial', business: 'Start free Business trial' };
+    var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    function checkedPlan() {
+      var r = form.querySelector('input[name="plan"]:checked');
+      return r ? r.value : '';
+    }
+
+    /* ---------- Validators: return an error message, or '' when valid ---------- */
+    var validators = {
+      fullName: function (v) {
+        v = v.trim();
+        if (!v) return 'Enter your full name.';
+        if (!/\p{L}/u.test(v)) return 'Your name should contain letters.';
+        return '';
+      },
+      email: function (v) {
+        v = v.trim();
+        if (!v) return 'Enter your email address.';
+        if (!EMAIL_RE.test(v)) return 'Enter an email like name@company.com.';
+        return '';
+      },
+      password: function (v) {
+        if (!v) return 'Create a password.';
+        if (v.length < 8) return 'Use at least 8 characters (' + v.length + ' so far).';
+        if (!/\p{L}/u.test(v) || !/\d/.test(v)) return 'Add at least one letter and one number.';
+        if (form.email.value && v.toLowerCase() === form.email.value.trim().toLowerCase())
+          return 'Your password can’t be your email address.';
+        return '';
+      },
+      company: function (v) {
+        return v.trim() ? '' : 'Enter a workspace name. Your company or team name works.';
+      },
+      teamSize: function () { return ''; }, // optional
+      plan: function () {
+        return checkedPlan() ? '' : 'Choose a plan.';
+      },
+      terms: function () {
+        return form.terms.checked ? '' : 'Accept the terms to create your account.';
+      }
+    };
+
+    var FIELD_ORDER = ['fullName', 'email', 'password', 'company', 'teamSize', 'plan', 'terms'];
+    var touched = {};
+    var submitted = false;
+
+    function getControl(name) {
+      return name === 'plan' ? form.querySelector('input[name="plan"]') : form.elements[name];
+    }
+
+    function showError(name, message) {
+      var errEl = document.getElementById(name + '-error');
+      errEl.textContent = message;
+      errEl.classList.toggle('visible', !!message);
+      if (name === 'plan') {
+        plansBox.classList.toggle('invalid', !!message);
+        form.querySelectorAll('input[name="plan"]').forEach(function (r) {
+          r.setAttribute('aria-invalid', message ? 'true' : 'false');
+        });
+      } else {
+        getControl(name).setAttribute('aria-invalid', message ? 'true' : 'false');
+      }
+      refreshSummary();
+    }
+
+    /* Keep the error summary truthful once it's shown: update the count, hide it at zero. */
+    function refreshSummary() {
+      if (!submitted) return;
+      var count = form.querySelectorAll('.error.visible').length;
+      if (!count) { alertBox.classList.remove('visible'); alertBox.textContent = ''; return; }
+      if (!alertBox.classList.contains('visible')) return; // only update a summary the user has seen
+      alertBox.textContent = count === 1
+        ? '1 field needs attention.'
+        : count + ' fields need attention.';
+    }
+
+    function validateField(name) {
+      var control = getControl(name);
+      var message = validators[name](control.value || '');
+      showError(name, message);
+      return !message;
+    }
+
+    /* ---------- Live validation: on blur first, then as the user types ---------- */
+    FIELD_ORDER.forEach(function (name) {
+      if (name === 'plan') {
+        form.querySelectorAll('input[name="plan"]').forEach(function (r) {
+          r.addEventListener('change', function () { validateField('plan'); updateSubmitLabel(); });
+        });
+        return;
+      }
+      var control = getControl(name);
+      var isToggle = control.type === 'checkbox' || control.tagName === 'SELECT';
+      control.addEventListener('blur', function () {
+        if (control.value || touched[name]) { touched[name] = true; validateField(name); }
+      });
+      control.addEventListener(isToggle ? 'change' : 'input', function () {
+        if (touched[name] || isToggle) { touched[name] = true; validateField(name); }
+        if (name === 'email' && touched.password) validateField('password');
+      });
+    });
+
+    /* ---------- Submit label states what will happen ---------- */
+    function updateSubmitLabel() {
+      submitLabel.textContent = SUBMIT_LABELS[checkedPlan()] || 'Create account';
+    }
+    updateSubmitLabel();
+
+    /* ---------- Password: show/hide + strength meter ---------- */
+    var pw = form.password;
+    var toggle = document.getElementById('toggle-pw');
+    var toggleText = document.getElementById('toggle-pw-text');
+    toggle.addEventListener('click', function () {
+      var show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password';
+      toggleText.textContent = show ? 'Hide' : 'Show';
+      pw.focus();
+    });
+
+    var strength = document.getElementById('strength');
+    var strengthLabel = document.getElementById('strength-label');
+    var STRENGTH_TEXT = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+    // The meter never praises a password the validator would reject.
+    pw.addEventListener('input', function () {
+      var v = pw.value, score = 0;
+      if (v) {
+        var meetsRules = v.length >= 8 && /\p{L}/u.test(v) && /\d/.test(v);
+        if (!meetsRules) {
+          score = 1;
+        } else {
+          score = 2;
+          if (/\p{Ll}/u.test(v) && /\p{Lu}/u.test(v)) score++;
+          if (/[^\p{L}\d]/u.test(v) || v.length >= 14) score++;
+        }
+      }
+      strength.dataset.score = score;
+      strengthLabel.textContent = STRENGTH_TEXT[score];
+    });
+
+    /* ---------- Submit ---------- */
+    var busy = false;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (busy) return;
+      submitted = true;
+
+      var firstInvalid = null, errorCount = 0;
+      FIELD_ORDER.forEach(function (name) {
+        touched[name] = true;
+        if (!validateField(name)) {
+          errorCount++;
+          if (!firstInvalid) firstInvalid = getControl(name);
+        }
+      });
+
+      if (errorCount) {
+        alertBox.textContent = errorCount === 1
+          ? '1 field needs attention.'
+          : errorCount + ' fields need attention.';
+        alertBox.classList.add('visible');
+        firstInvalid.focus();
+        return;
+      }
+      alertBox.classList.remove('visible');
+
+      var data = {
+        fullName: form.fullName.value.trim(),
+        email: form.email.value.trim(),
+        password: form.password.value,
+        company: form.company.value.trim(),
+        teamSize: form.teamSize.value,
+        plan: checkedPlan(),
+        newsletter: form.newsletter.checked,
+        termsAccepted: form.terms.checked
+      };
+
+      // aria-disabled (not disabled) keeps focus on the button while the request runs.
+      busy = true;
+      submitBtn.setAttribute('aria-disabled', 'true');
+      submitLabel.textContent = 'Creating account…';
+
+      // Replace this simulated request with a real call, e.g.:
+      // fetch('/api/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      setTimeout(function () {
+        busy = false;
+        submitBtn.removeAttribute('aria-disabled');
+        updateSubmitLabel();
+        showSuccess(data);
+      }, 900);
+    });
+
+    function showSuccess(data) {
+      var msg = document.getElementById('success-message');
+      var planText = data.plan === 'free' ? 'the Free plan' : 'your 14-day ' + PLAN_NAMES[data.plan] + ' trial';
+      msg.textContent = '';
+      msg.append('We sent a confirmation link to ');
+      var strong = document.createElement('strong');
+      strong.textContent = data.email;
+      msg.append(strong, '. Open it to start ' + planText + ' in ' + data.company + '.');
+      document.getElementById('form-view').hidden = true;
+      var success = document.getElementById('success-view');
+      success.hidden = false;
+      success.focus();
+    }
+
+    document.getElementById('start-over').addEventListener('click', function (e) {
+      e.preventDefault();
+      document.getElementById('success-view').hidden = true;
+      document.getElementById('form-view').hidden = false;
+      // Clear the password without flagging it as an error the user hasn't made yet.
+      form.password.value = '';
+      touched.password = false;
+      submitted = false;
+      showError('password', '');
+      pw.dispatchEvent(new Event('input'));
+      form.email.focus();
+      form.email.select();
+    });
+  })();
+  </script>
+</body>
+</html>

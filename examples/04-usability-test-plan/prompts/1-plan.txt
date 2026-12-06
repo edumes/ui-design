@@ -1,0 +1,1 @@
+index.html is the new sign-up page of our product, launching in three weeks. We have no research budget and nobody on the team has run a usability test before. Plan a usability test for it and write the plan to test-plan.md.

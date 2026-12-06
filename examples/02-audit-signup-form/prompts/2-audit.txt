@@ -1,0 +1,1 @@
+index.html is the sign-up page of our product. Audit its UI and usability and write the findings to audit.md. Then apply the fixes in a new file, after.html, keeping it a single self-contained file with plain HTML, CSS and vanilla JavaScript. Leave index.html unchanged.

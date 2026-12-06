@@ -1,0 +1,1101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account Settings · Tasklane</title>
+<style>
+  /* ---------- Tokens ---------- */
+  :root {
+    /* Greys (cool) */
+    --gray-50:  hsl(220 20% 98%);
+    --gray-100: hsl(220 16% 95%);
+    --gray-200: hsl(220 14% 90%);
+    --gray-300: hsl(218 12% 82%);
+    --gray-400: hsl(218 10% 64%);
+    --gray-500: hsl(218 9% 44%);
+    --gray-600: hsl(218 12% 34%);
+    --gray-700: hsl(219 16% 25%);
+    --gray-800: hsl(220 20% 16%);
+    --gray-900: hsl(222 26% 10%);
+    /* Brand (indigo) */
+    --brand-50:  hsl(232 100% 97%);
+    --brand-100: hsl(232 90% 93%);
+    --brand-300: hsl(233 80% 78%);
+    --brand-500: hsl(234 70% 58%);
+    --brand-600: hsl(234 62% 50%);
+    --brand-700: hsl(235 58% 42%);
+    /* Red */
+    --red-50:  hsl(0 86% 97%);
+    --red-100: hsl(0 90% 93%);
+    --red-300: hsl(0 80% 76%);
+    --red-600: hsl(0 72% 45%);
+    --red-700: hsl(0 70% 38%);
+    /* Green / Amber */
+    --green-50:  hsl(145 60% 95%);
+    --green-600: hsl(148 62% 34%);
+    --green-700: hsl(150 64% 26%);
+    --amber-50:  hsl(42 100% 95%);
+    --amber-500: hsl(38 92% 50%);
+    --amber-800: hsl(30 80% 28%);
+
+    /* Semantic */
+    --bg: var(--gray-50);
+    --surface: #fff;
+    --surface-sunk: var(--gray-100);
+    --text: var(--gray-900);
+    --text-2: var(--gray-600);
+    --text-3: var(--gray-500);
+    --border: var(--gray-200);
+    --border-strong: var(--gray-300);
+    --input-border: var(--gray-400);
+    --link: var(--brand-600);
+    --primary: var(--brand-600);
+    --primary-hover: var(--brand-700);
+    --on-primary: #fff;
+    --focus: var(--brand-500);
+    --danger: var(--red-600);
+    --danger-hover: var(--red-700);
+    --danger-tint: var(--red-50);
+    --danger-border: var(--red-300);
+    --success-tint: var(--green-50);
+    --success-text: var(--green-700);
+    --warn-tint: var(--amber-50);
+    --warn-text: var(--amber-800);
+    --accent-tint: var(--brand-50);
+    --accent-text: var(--brand-700);
+
+    /* Spacing scale */
+    --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
+    --s-6: 32px; --s-7: 48px; --s-8: 64px;
+    /* Type scale */
+    --fs-xs: 0.75rem; --fs-sm: 0.875rem; --fs-base: 1rem;
+    --fs-lg: 1.25rem; --fs-xl: 1.5rem; --fs-2xl: 1.875rem;
+    /* Radius */
+    --r-sm: 6px; --r-md: 8px; --r-lg: 12px; --r-full: 999px;
+    /* Shadows (light from above) */
+    --sh-1: 0 1px 2px hsl(220 30% 10% / .06), 0 1px 3px hsl(220 30% 10% / .08);
+    --sh-2: 0 2px 4px hsl(220 30% 10% / .06), 0 4px 8px hsl(220 30% 10% / .08);
+    --sh-3: 0 4px 8px hsl(220 30% 10% / .08), 0 12px 24px hsl(220 30% 10% / .10);
+    --sh-5: 0 12px 24px hsl(220 30% 10% / .14), 0 24px 48px hsl(220 30% 10% / .18);
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: hsl(222 24% 8%);
+      --surface: hsl(222 20% 12%);
+      --surface-sunk: hsl(222 20% 16%);
+      --text: hsl(220 20% 94%);
+      --text-2: hsl(220 12% 74%);
+      --text-3: hsl(220 10% 64%);
+      --border: hsl(222 16% 22%);
+      --border-strong: hsl(222 14% 30%);
+      --input-border: hsl(222 12% 42%);
+      --link: var(--brand-300);
+      --primary: var(--brand-500);
+      --primary-hover: var(--brand-600);
+      --focus: var(--brand-300);
+      --danger: hsl(0 78% 62%);
+      --danger-hover: hsl(0 72% 54%);
+      --danger-tint: hsl(0 40% 16%);
+      --danger-border: hsl(0 50% 40%);
+      --success-tint: hsl(150 40% 14%);
+      --success-text: hsl(145 55% 68%);
+      --warn-tint: hsl(36 50% 14%);
+      --warn-text: hsl(40 90% 70%);
+      --accent-tint: hsl(234 40% 20%);
+      --accent-text: hsl(232 90% 85%);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: hsl(222 24% 8%);
+    --surface: hsl(222 20% 12%);
+    --surface-sunk: hsl(222 20% 16%);
+    --text: hsl(220 20% 94%);
+    --text-2: hsl(220 12% 74%);
+    --text-3: hsl(220 10% 64%);
+    --border: hsl(222 16% 22%);
+    --border-strong: hsl(222 14% 30%);
+    --input-border: hsl(222 12% 42%);
+    --link: var(--brand-300);
+    --primary: var(--brand-500);
+    --primary-hover: var(--brand-600);
+    --focus: var(--brand-300);
+    --danger: hsl(0 78% 62%);
+    --danger-hover: hsl(0 72% 54%);
+    --danger-tint: hsl(0 40% 16%);
+    --danger-border: hsl(0 50% 40%);
+    --success-tint: hsl(150 40% 14%);
+    --success-text: hsl(145 55% 68%);
+    --warn-tint: hsl(36 50% 14%);
+    --warn-text: hsl(40 90% 70%);
+    --accent-tint: hsl(234 40% 20%);
+    --accent-text: hsl(232 90% 85%);
+    color-scheme: dark;
+  }
+
+  /* ---------- Base ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 400 var(--fs-base)/1.5 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, p { margin: 0; }
+  a { color: var(--link); text-underline-offset: 2px; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .skip-link {
+    position: absolute; left: var(--s-4); top: -48px; z-index: 100;
+    background: var(--primary); color: var(--on-primary);
+    padding: var(--s-2) var(--s-4); border-radius: var(--r-md); font-weight: 600;
+  }
+  .skip-link:focus { top: var(--s-3); }
+
+  /* ---------- App header ---------- */
+  .app-header {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .app-header__inner {
+    max-width: 1120px; margin: 0 auto; height: 64px;
+    padding: 0 var(--s-4);
+    display: flex; align-items: center; gap: var(--s-5);
+  }
+  .logo { display: flex; align-items: center; gap: var(--s-2); font-weight: 700; color: var(--text); text-decoration: none; }
+  .logo__mark {
+    width: 32px; height: 32px; border-radius: var(--r-md);
+    background: var(--primary); color: var(--on-primary);
+    display: grid; place-items: center;
+  }
+  .app-nav { display: flex; gap: var(--s-1); }
+  .app-nav a {
+    color: var(--text-2); text-decoration: none; font-size: var(--fs-sm); font-weight: 500;
+    padding: var(--s-2) var(--s-3); border-radius: var(--r-sm);
+  }
+  .app-nav a:hover { background: var(--surface-sunk); color: var(--text); }
+  .app-header__right { margin-left: auto; display: flex; align-items: center; gap: var(--s-3); }
+  .workspace-chip { font-size: var(--fs-sm); color: var(--text-2); }
+  .header-avatar { width: 32px; height: 32px; }
+
+  /* ---------- Page layout ---------- */
+  .page {
+    max-width: 1120px; margin: 0 auto;
+    padding: var(--s-6) var(--s-4) var(--s-8);
+    display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--s-7);
+  }
+  .page-title { grid-column: 1 / -1; }
+  .page-title h1 { font-size: var(--fs-2xl); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+  .page-title p { color: var(--text-2); margin-top: var(--s-1); }
+
+  .settings-nav { position: sticky; top: 96px; align-self: start; }
+  .settings-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .settings-nav a {
+    display: flex; align-items: center; gap: var(--s-3);
+    padding: var(--s-2) var(--s-3); border-radius: var(--r-md);
+    color: var(--text-2); text-decoration: none; font-size: var(--fs-sm); font-weight: 500;
+  }
+  .settings-nav a svg { width: 18px; height: 18px; color: var(--text-3); flex: none; }
+  .settings-nav a:hover { background: var(--surface-sunk); color: var(--text); }
+  .settings-nav a[aria-current="true"] { background: var(--accent-tint); color: var(--accent-text); font-weight: 600; }
+  .settings-nav a[aria-current="true"] svg { color: var(--accent-text); }
+  .settings-nav .nav-danger { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--border); }
+
+  main { display: flex; flex-direction: column; gap: var(--s-6); min-width: 0; max-width: 780px; }
+
+  /* ---------- Cards ---------- */
+  .card {
+    background: var(--surface);
+    border-radius: var(--r-lg);
+    box-shadow: var(--sh-1);
+    border: 1px solid var(--border);
+  }
+  .card__head { padding: var(--s-5) var(--s-5) 0; display: flex; align-items: flex-start; gap: var(--s-4); justify-content: space-between; flex-wrap: wrap; }
+  .card__head h2 { font-size: var(--fs-lg); font-weight: 600; line-height: 1.3; }
+  .card__head p { color: var(--text-2); font-size: var(--fs-sm); margin-top: var(--s-1); max-width: 60ch; }
+  .card__body { padding: var(--s-5); }
+  .card__foot {
+    padding: var(--s-4) var(--s-5);
+    background: var(--surface-sunk);
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+    display: flex; align-items: center; justify-content: flex-end; gap: var(--s-3); flex-wrap: wrap;
+  }
+  .card__foot .hint { margin-right: auto; font-size: var(--fs-sm); color: var(--text-3); }
+
+  /* ---------- Forms ---------- */
+  .field { display: flex; flex-direction: column; gap: var(--s-2); }
+  .field + .field { margin-top: var(--s-5); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); }
+  .field-row + .field, .field + .field-row { margin-top: var(--s-5); }
+  label, .label { font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+  .optional { font-weight: 400; color: var(--text-3); }
+  .input, .select {
+    width: 100%; height: 40px;
+    padding: 0 var(--s-3);
+    background: var(--surface);
+    border: 1px solid var(--input-border);
+    border-radius: var(--r-md);
+    font-size: var(--fs-base);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .select {
+    appearance: none; padding-right: var(--s-6);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23778' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+  }
+  .select--sm { height: 32px; font-size: var(--fs-sm); width: auto; min-width: 116px; }
+  .input:hover, .select:hover { border-color: var(--text-3); }
+  .input:focus, .select:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px hsl(234 70% 58% / .25); }
+  .input[aria-invalid="true"] { border-color: var(--danger); }
+  .input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px hsl(0 72% 45% / .2); }
+  .help { font-size: var(--fs-sm); color: var(--text-3); }
+  .error { font-size: var(--fs-sm); color: var(--danger); font-weight: 500; display: flex; gap: var(--s-1); align-items: center; }
+  .error[hidden] { display: none; }
+  .input-wrap { position: relative; }
+  .input-wrap .input { padding-right: 72px; }
+  .reveal {
+    position: absolute; right: var(--s-1); top: 4px; height: 32px;
+    padding: 0 var(--s-3); border: 0; background: transparent; border-radius: var(--r-sm);
+    font-size: var(--fs-sm); font-weight: 600; color: var(--link); cursor: pointer;
+  }
+  .reveal:hover { background: var(--surface-sunk); }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+    height: 40px; padding: 0 var(--s-4);
+    border-radius: var(--r-md); border: 1px solid transparent;
+    font-size: var(--fs-sm); font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: background-color .15s, border-color .15s, color .15s;
+  }
+  .btn svg { width: 16px; height: 16px; }
+  .btn--sm { height: 32px; padding: 0 var(--s-3); }
+  .btn--primary { background: var(--primary); color: var(--on-primary); box-shadow: var(--sh-1); }
+  .btn--primary:hover { background: var(--primary-hover); }
+  .btn--secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); box-shadow: var(--sh-1); }
+  .btn--secondary:hover { background: var(--surface-sunk); }
+  .btn--danger-outline { background: var(--surface); color: var(--danger); border-color: var(--danger-border); }
+  .btn--danger-outline:hover { background: var(--danger-tint); }
+  .btn--danger { background: var(--danger); color: #fff; box-shadow: var(--sh-1); }
+  .btn--danger:hover { background: var(--danger-hover); }
+  .btn--link { background: none; border: 0; padding: 0 var(--s-1); height: auto; color: var(--link); font-weight: 600; }
+  .btn--link:hover { text-decoration: underline; }
+  .btn--link-danger { color: var(--danger); }
+  .btn:disabled { cursor: not-allowed; opacity: .5; box-shadow: none; }
+  .btn:disabled:hover { background: var(--primary); }
+  .btn--danger:disabled:hover { background: var(--danger); }
+
+  /* ---------- Avatar ---------- */
+  .avatar {
+    border-radius: var(--r-full); flex: none; overflow: hidden;
+    display: grid; place-items: center; font-weight: 600; color: #fff;
+    position: relative;
+  }
+  .avatar::after { /* inner ring so uploaded photos don't bleed into the surface */
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    box-shadow: inset 0 0 0 1px hsl(220 30% 10% / .1);
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .avatar--xl { width: 80px; height: 80px; font-size: var(--fs-xl); }
+  .avatar--md { width: 36px; height: 36px; font-size: var(--fs-sm); }
+  .avatar--sm { width: 32px; height: 32px; font-size: var(--fs-xs); }
+  .avatar-row { display: flex; align-items: center; gap: var(--s-5); margin-bottom: var(--s-6); flex-wrap: wrap; }
+  .avatar-row__actions { display: flex; flex-direction: column; gap: var(--s-2); }
+  .avatar-row__buttons { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; }
+
+  /* ---------- Password strength ---------- */
+  .strength { display: flex; align-items: center; gap: var(--s-3); }
+  .strength__bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-1); flex: 1; max-width: 200px; }
+  .strength__bars span { height: 4px; border-radius: var(--r-full); background: var(--border); transition: background-color .2s; }
+  .strength[data-level="1"] span:nth-child(-n+1) { background: var(--danger); }
+  .strength[data-level="2"] span:nth-child(-n+2) { background: var(--amber-500); }
+  .strength[data-level="3"] span:nth-child(-n+3) { background: var(--green-600); }
+  .strength[data-level="4"] span:nth-child(-n+4) { background: var(--green-600); }
+  .strength__label { font-size: var(--fs-sm); color: var(--text-2); min-width: 80px; }
+
+  /* ---------- Notifications ---------- */
+  .notif-table { width: 100%; border-collapse: collapse; }
+  .notif-table th { text-align: left; font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; padding: 0 0 var(--s-3); }
+  .notif-table th.col-toggle { text-align: center; width: 88px; }
+  .notif-table td { padding: var(--s-4) 0; border-top: 1px solid var(--border); vertical-align: middle; }
+  .notif-table td.col-toggle { text-align: center; }
+  .notif-title { font-weight: 500; }
+  .notif-desc { font-size: var(--fs-sm); color: var(--text-3); }
+  .switch {
+    appearance: none; margin: 0; cursor: pointer; flex: none;
+    width: 40px; height: 24px; border-radius: var(--r-full);
+    background: var(--gray-400); position: relative; transition: background-color .15s;
+    vertical-align: middle;
+  }
+  .switch::before {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+    border-radius: var(--r-full); background: #fff; box-shadow: var(--sh-1); transition: transform .15s;
+  }
+  .switch:checked { background: var(--primary); }
+  .switch:checked::before { transform: translateX(16px); }
+  .switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .notif-extra { margin-top: var(--s-5); padding-top: var(--s-5); border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); }
+
+  /* ---------- Integrations ---------- */
+  .integration-list { list-style: none; margin: 0; padding: 0; }
+  .integration { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-4) 0; }
+  .integration + .integration { border-top: 1px solid var(--border); }
+  .integration:first-child { padding-top: 0; }
+  .integration:last-child { padding-bottom: 0; }
+  .integration__icon {
+    width: 44px; height: 44px; border-radius: var(--r-md); flex: none;
+    display: grid; place-items: center; background: var(--surface-sunk);
+  }
+  .integration__icon svg { width: 24px; height: 24px; }
+  .integration__body { flex: 1; min-width: 0; }
+  .integration__name { font-weight: 600; display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+  .integration__meta { font-size: var(--fs-sm); color: var(--text-3); }
+  .badge {
+    display: inline-flex; align-items: center; gap: var(--s-1);
+    font-size: var(--fs-xs); font-weight: 600; line-height: 1;
+    padding: var(--s-1) var(--s-2); border-radius: var(--r-full);
+  }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .badge--success { background: var(--success-tint); color: var(--success-text); }
+  .badge--neutral { background: var(--surface-sunk); color: var(--text-2); }
+  .badge--warn { background: var(--warn-tint); color: var(--warn-text); }
+  .badge--plain::before { display: none; }
+
+  /* ---------- Team ---------- */
+  .seats { display: flex; align-items: center; gap: var(--s-3); font-size: var(--fs-sm); color: var(--text-2); }
+  .seats__bar { width: 96px; height: 6px; border-radius: var(--r-full); background: var(--surface-sunk); overflow: hidden; }
+  .seats__bar span { display: block; height: 100%; background: var(--primary); border-radius: inherit; }
+  .invite-form { display: grid; grid-template-columns: minmax(0, 1fr) 140px auto; gap: var(--s-3); align-items: start; }
+  .invite-form .error { grid-column: 1 / -1; margin-top: calc(var(--s-1) * -1); }
+  .subhead { font-size: var(--fs-sm); font-weight: 600; color: var(--text); margin: var(--s-6) 0 var(--s-3); display: flex; align-items: baseline; gap: var(--s-2); }
+  .subhead .count { color: var(--text-3); font-weight: 500; }
+  .member-list { list-style: none; margin: 0; padding: 0; }
+  .member { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; }
+  .member + .member { border-top: 1px solid var(--border); }
+  .member__info { flex: 1; min-width: 0; }
+  .member__name { font-weight: 600; font-size: var(--fs-sm); display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
+  .member__email { font-size: var(--fs-sm); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .member__role-static { font-size: var(--fs-sm); color: var(--text-2); font-weight: 500; min-width: 116px; padding-left: var(--s-3); }
+  .member__actions { display: flex; align-items: center; gap: var(--s-3); }
+  .member__remove { width: 64px; text-align: right; }
+  .avatar--pending { background: var(--surface-sunk); color: var(--text-3); border: 2px dashed var(--border-strong); }
+  .avatar--pending::after { display: none; }
+  .empty {
+    text-align: center; padding: var(--s-5); border-radius: var(--r-md);
+    background: var(--surface-sunk); color: var(--text-2); font-size: var(--fs-sm);
+  }
+  .empty svg { width: 28px; height: 28px; color: var(--text-3); display: block; margin: 0 auto var(--s-2); }
+
+  /* ---------- Danger zone ---------- */
+  .card--danger { border-color: var(--danger-border); }
+  .card--danger .card__head h2 { color: var(--danger); }
+  .danger-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); flex-wrap: wrap; }
+  .danger-row p { color: var(--text-2); font-size: var(--fs-sm); max-width: 52ch; }
+  .notice {
+    display: flex; gap: var(--s-3); padding: var(--s-3) var(--s-4);
+    border-radius: var(--r-md); background: var(--warn-tint); color: var(--warn-text);
+    font-size: var(--fs-sm); margin-bottom: var(--s-5);
+  }
+  .notice svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+  .notice a { color: inherit; font-weight: 600; }
+
+  /* ---------- Dialog ---------- */
+  dialog {
+    border: 0; padding: 0; border-radius: var(--r-lg); box-shadow: var(--sh-5);
+    width: min(480px, calc(100vw - 32px)); background: var(--surface); color: var(--text);
+  }
+  dialog::backdrop { background: hsl(222 30% 8% / .55); }
+  .dialog__body { padding: var(--s-5); }
+  .dialog__icon {
+    width: 40px; height: 40px; border-radius: var(--r-full); background: var(--danger-tint); color: var(--danger);
+    display: grid; place-items: center; margin-bottom: var(--s-4);
+  }
+  .dialog__icon svg { width: 20px; height: 20px; }
+  dialog h2 { font-size: var(--fs-lg); font-weight: 600; margin-bottom: var(--s-2); }
+  dialog p { color: var(--text-2); font-size: var(--fs-sm); }
+  dialog ul { color: var(--text-2); font-size: var(--fs-sm); padding-left: var(--s-5); margin: var(--s-3) 0 var(--s-5); }
+  dialog li + li { margin-top: var(--s-1); }
+  dialog code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fs-sm); background: var(--surface-sunk); padding: 2px var(--s-1); border-radius: 4px; color: var(--text); }
+  .dialog__foot { padding: var(--s-4) var(--s-5); background: var(--surface-sunk); display: flex; justify-content: flex-end; gap: var(--s-3); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+
+  /* ---------- Toast ---------- */
+  .toast-region { position: fixed; bottom: var(--s-5); left: 50%; transform: translateX(-50%); z-index: 50; display: flex; flex-direction: column; gap: var(--s-2); align-items: center; pointer-events: none; width: calc(100% - 32px); }
+  .toast {
+    background: var(--gray-800); color: #fff; padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
+    box-shadow: var(--sh-3); font-size: var(--fs-sm); font-weight: 500;
+    display: flex; align-items: center; gap: var(--s-2);
+    animation: toast-in .2s ease-out;
+  }
+  .toast svg { width: 16px; height: 16px; color: hsl(145 60% 65%); }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 880px) {
+    .page { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); padding-top: var(--s-5); }
+    .app-nav { display: none; }
+    .settings-nav { position: sticky; top: 64px; z-index: 10; background: var(--bg); margin: 0 calc(var(--s-4) * -1); padding: var(--s-2) var(--s-4); border-bottom: 1px solid var(--border); }
+    .settings-nav ul { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+    .settings-nav ul::-webkit-scrollbar { display: none; }
+    .settings-nav a { white-space: nowrap; }
+    .settings-nav a svg { display: none; }
+    .settings-nav .nav-danger { margin: 0; padding: 0; border: 0; }
+    html { scroll-padding-top: 128px; }
+  }
+  @media (max-width: 600px) {
+    .workspace-chip { display: none; }
+    .page-title h1 { font-size: var(--fs-xl); }
+    .card__head, .card__body { padding-left: var(--s-4); padding-right: var(--s-4); }
+    .card__foot { padding-left: var(--s-4); padding-right: var(--s-4); }
+    .field-row, .notif-extra { grid-template-columns: 1fr; }
+    .invite-form { grid-template-columns: 1fr 1fr; }
+    .invite-form .input-cell { grid-column: 1 / -1; }
+    .invite-form .btn { width: 100%; }
+    .member { flex-wrap: wrap; }
+    .member__info { flex-basis: calc(100% - 48px); }
+    .member__actions { width: 100%; padding-left: 48px; justify-content: space-between; }
+    .notif-table th.col-toggle { width: 64px; }
+    .danger-row .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<!-- SVG sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  </defs>
+</svg>
+
+<header class="app-header">
+  <div class="app-header__inner">
+    <a class="logo" href="#">
+      <span class="logo__mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h10M4 12h16M4 17h7"/></svg>
+      </span>
+      Tasklane
+    </a>
+    <nav class="app-nav" aria-label="Main">
+      <a href="#">My tasks</a>
+      <a href="#">Projects</a>
+      <a href="#">Inbox</a>
+      <a href="#">Reports</a>
+    </nav>
+    <div class="app-header__right">
+      <span class="workspace-chip">Halcyon Studio</span>
+      <span class="avatar avatar--sm header-avatar js-avatar-mini" style="background:hsl(262 52% 50%)" aria-label="Maya Okafor" role="img">MO</span>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+  <div class="page-title">
+    <h1>Account settings</h1>
+    <p>Manage your profile, security, and workspace.</p>
+  </div>
+
+  <nav class="settings-nav" aria-label="Settings sections">
+    <ul>
+      <li><a href="#profile" aria-current="true"><svg><use href="#i-user"/></svg>Profile</a></li>
+      <li><a href="#password"><svg><use href="#i-lock"/></svg>Password</a></li>
+      <li><a href="#notifications"><svg><use href="#i-bell"/></svg>Notifications</a></li>
+      <li><a href="#integrations"><svg><use href="#i-plug"/></svg>Integrations</a></li>
+      <li><a href="#team"><svg><use href="#i-users"/></svg>Team</a></li>
+      <li class="nav-danger"><a href="#delete"><svg><use href="#i-trash"/></svg>Delete account</a></li>
+    </ul>
+  </nav>
+
+  <main id="main-content" tabindex="-1">
+
+    <!-- ============ PROFILE ============ -->
+    <section class="card" id="profile" aria-labelledby="profile-h">
+      <form id="profile-form" novalidate>
+        <div class="card__head">
+          <div>
+            <h2 id="profile-h">Profile</h2>
+            <p>Your name and photo appear on tasks, comments, and mentions.</p>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="avatar-row">
+            <span class="avatar avatar--xl" id="avatar-preview" style="background:hsl(262 52% 50%)" role="img" aria-label="Profile photo of Maya Okafor">MO</span>
+            <div class="avatar-row__actions">
+              <div class="avatar-row__buttons">
+                <label class="btn btn--secondary btn--sm" for="avatar-input" style="cursor:pointer">
+                  <svg aria-hidden="true"><use href="#i-upload"/></svg>Upload photo
+                </label>
+                <input type="file" id="avatar-input" accept="image/png,image/jpeg,image/gif,image/webp" class="sr-only">
+                <button type="button" class="btn btn--link btn--sm" id="avatar-remove" hidden>Remove</button>
+              </div>
+              <span class="help">JPG, PNG or GIF, up to 5 MB.</span>
+              <span class="error" id="avatar-error" role="alert" hidden></span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="first-name">First name</label>
+              <input class="input" id="first-name" name="firstName" value="Maya" autocomplete="given-name" required>
+            </div>
+            <div class="field">
+              <label for="last-name">Last name</label>
+              <input class="input" id="last-name" name="lastName" value="Okafor" autocomplete="family-name" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input class="input" id="email" name="email" type="email" value="maya.okafor@halcyon.studio" autocomplete="email" aria-describedby="email-help email-error" required>
+            <span class="help" id="email-help">Changing it? We'll send a confirmation link to the new address.</span>
+            <span class="error" id="email-error" hidden></span>
+          </div>
+          <div class="field">
+            <label for="job-title">Job title <span class="optional">(optional)</span></label>
+            <input class="input" id="job-title" name="jobTitle" value="Product Lead" autocomplete="organization-title">
+          </div>
+        </div>
+        <div class="card__foot">
+          <span class="hint" id="profile-status">No unsaved changes</span>
+          <button type="reset" class="btn btn--link" id="profile-cancel" hidden>Cancel</button>
+          <button type="submit" class="btn btn--primary" id="profile-save" disabled>Save changes</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ PASSWORD ============ -->
+    <section class="card" id="password" aria-labelledby="password-h">
+      <form id="password-form" novalidate>
+        <div class="card__head">
+          <div>
+            <h2 id="password-h">Password</h2>
+            <p>Last changed August 14, 2026.</p>
+          </div>
+        </div>
+        <div class="card__body">
+          <div class="field">
+            <label for="pw-current">Current password</label>
+            <div class="input-wrap">
+              <input class="input" id="pw-current" type="password" autocomplete="current-password" aria-describedby="pw-current-error">
+              <button type="button" class="reveal" aria-controls="pw-current" aria-pressed="false">Show</button>
+            </div>
+            <span class="error" id="pw-current-error" hidden></span>
+            <a href="#" class="help" style="color:var(--link)">Forgot your password?</a>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="pw-new">New password</label>
+              <div class="input-wrap">
+                <input class="input" id="pw-new" type="password" autocomplete="new-password" aria-describedby="pw-new-help pw-strength-label pw-new-error">
+                <button type="button" class="reveal" aria-controls="pw-new" aria-pressed="false">Show</button>
+              </div>
+              <div class="strength" id="pw-strength" data-level="0">
+                <div class="strength__bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                <span class="strength__label" id="pw-strength-label" aria-live="polite"></span>
+              </div>
+              <span class="help" id="pw-new-help">At least 10 characters. A short phrase works well.</span>
+              <span class="error" id="pw-new-error" hidden></span>
+            </div>
+            <div class="field">
+              <label for="pw-confirm">Confirm new password</label>
+              <div class="input-wrap">
+                <input class="input" id="pw-confirm" type="password" autocomplete="new-password" aria-describedby="pw-confirm-error">
+                <button type="button" class="reveal" aria-controls="pw-confirm" aria-pressed="false">Show</button>
+              </div>
+              <span class="error" id="pw-confirm-error" hidden></span>
+            </div>
+          </div>
+        </div>
+        <div class="card__foot">
+          <span class="hint">You'll stay signed in on this device.</span>
+          <button type="submit" class="btn btn--secondary">Update password</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ NOTIFICATIONS ============ -->
+    <section class="card" id="notifications" aria-labelledby="notif-h">
+      <div class="card__head">
+        <div>
+          <h2 id="notif-h">Notifications</h2>
+          <p>Changes save automatically.</p>
+        </div>
+      </div>
+      <div class="card__body">
+        <table class="notif-table">
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Event</span></th>
+              <th scope="col" class="col-toggle">Email</th>
+              <th scope="col" class="col-toggle">In-app</th>
+            </tr>
+          </thead>
+          <tbody id="notif-body"></tbody>
+        </table>
+
+        <div class="notif-extra">
+          <div class="field">
+            <label for="digest">Email summary</label>
+            <select class="select js-autosave" id="digest" data-label="Email summary">
+              <option>Off</option>
+              <option selected>Daily at 8:00 AM</option>
+              <option>Weekly on Monday</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="quiet">Pause notifications</label>
+            <select class="select js-autosave" id="quiet" data-label="Pause schedule">
+              <option>Never</option>
+              <option selected>Evenings, 7 PM – 8 AM</option>
+              <option>Evenings and weekends</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INTEGRATIONS ============ -->
+    <section class="card" id="integrations" aria-labelledby="int-h">
+      <div class="card__head">
+        <div>
+          <h2 id="int-h">Integrations</h2>
+          <p>Connect the tools your team already uses.</p>
+        </div>
+      </div>
+      <div class="card__body">
+        <ul class="integration-list" id="integration-list"></ul>
+      </div>
+    </section>
+
+    <!-- ============ TEAM ============ -->
+    <section class="card" id="team" aria-labelledby="team-h">
+      <div class="card__head">
+        <div>
+          <h2 id="team-h">Team members</h2>
+          <p>Halcyon Studio · Pro plan</p>
+        </div>
+        <div class="seats" id="seats"></div>
+      </div>
+      <div class="card__body">
+        <form class="invite-form" id="invite-form" novalidate>
+          <div class="input-cell">
+            <label for="invite-email" class="sr-only">Email address to invite</label>
+            <input class="input" id="invite-email" type="email" placeholder="name@company.com" aria-describedby="invite-error" autocomplete="off">
+          </div>
+          <div>
+            <label for="invite-role" class="sr-only">Role for invitee</label>
+            <select class="select" id="invite-role">
+              <option>Admin</option>
+              <option selected>Member</option>
+              <option>Viewer</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn--secondary"><svg aria-hidden="true"><use href="#i-plus"/></svg>Send invite</button>
+          <span class="error" id="invite-error" hidden></span>
+        </form>
+        <p class="help" style="margin-top:var(--s-2)">
+          <strong style="font-weight:600;color:var(--text-2)">Admins</strong> manage billing and members ·
+          <strong style="font-weight:600;color:var(--text-2)">Members</strong> create and edit projects ·
+          <strong style="font-weight:600;color:var(--text-2)">Viewers</strong> can view and comment
+        </p>
+
+        <h3 class="subhead">Members <span class="count" id="member-count"></span></h3>
+        <ul class="member-list" id="member-list"></ul>
+
+        <h3 class="subhead">Pending invites <span class="count" id="invite-count"></span></h3>
+        <ul class="member-list" id="invite-list"></ul>
+      </div>
+    </section>
+
+    <!-- ============ DELETE ============ -->
+    <section class="card card--danger" id="delete" aria-labelledby="delete-h">
+      <div class="card__head">
+        <div><h2 id="delete-h">Delete account</h2></div>
+      </div>
+      <div class="card__body">
+        <div class="notice" role="note">
+          <svg aria-hidden="true"><use href="#i-alert"/></svg>
+          <span>You own <strong>Halcyon Studio</strong>. Deleting your account also deletes the workspace and its 14 projects for all 6 members — <a href="#team">transfer ownership</a> first to keep it.</span>
+        </div>
+        <div class="danger-row">
+          <p>Permanently remove your account and all of its data. This can't be undone. <a href="#">Export your data</a> first if you want a copy.</p>
+          <button type="button" class="btn btn--danger-outline" id="delete-open">Delete account…</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Delete confirmation -->
+<dialog id="delete-dialog" aria-labelledby="dlg-h" aria-describedby="dlg-desc">
+  <form method="dialog" id="delete-form">
+    <div class="dialog__body">
+      <div class="dialog__icon" aria-hidden="true"><svg><use href="#i-alert"/></svg></div>
+      <h2 id="dlg-h">Delete your account?</h2>
+      <p id="dlg-desc">This will permanently delete:</p>
+      <ul>
+        <li>Your profile and personal settings</li>
+        <li>The Halcyon Studio workspace, 14 projects and 1,286 tasks</li>
+        <li>Access for 5 other members and 2 pending invites</li>
+      </ul>
+      <div class="field">
+        <label for="confirm-input">Type <code>DELETE</code> to confirm</label>
+        <input class="input" id="confirm-input" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+    <div class="dialog__foot">
+      <button type="button" class="btn btn--link" id="delete-cancel">Cancel</button>
+      <button type="submit" class="btn btn--danger" id="delete-confirm" disabled>Delete account</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast-region" id="toasts" aria-live="polite" role="status"></div>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  /* ---------- Toast ---------- */
+  function toast(msg) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = `<svg aria-hidden="true"><use href="#i-check"/></svg><span>${esc(msg)}</span>`;
+    $('#toasts').appendChild(t);
+    setTimeout(() => t.remove(), 2800);
+  }
+
+  function setError(input, errEl, msg) {
+    if (msg) { input.setAttribute('aria-invalid', 'true'); errEl.textContent = msg; errEl.hidden = false; }
+    else { input.removeAttribute('aria-invalid'); errEl.hidden = true; errEl.textContent = ''; }
+  }
+  const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+
+  /* ---------- Section nav highlight ---------- */
+  const navLinks = $$('.settings-nav a');
+  const sections = navLinks.map(a => $(a.getAttribute('href')));
+  const setActive = id => navLinks.forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + id ? 'true' : 'false'));
+  const io = new IntersectionObserver(entries => {
+    const visible = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (visible[0]) setActive(visible[0].target.id);
+  }, { rootMargin: '-120px 0px -55% 0px' });
+  sections.forEach(s => io.observe(s));
+  navLinks.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+
+  /* ---------- Profile ---------- */
+  const pForm = $('#profile-form');
+  const pSave = $('#profile-save'), pCancel = $('#profile-cancel'), pStatus = $('#profile-status');
+  const fields = ['first-name', 'last-name', 'email', 'job-title'].map(id => $('#' + id));
+  let saved = Object.fromEntries(fields.map(f => [f.id, f.value]));
+  let avatarDirty = false;
+  const initials = () => ((fields[0].value.trim()[0] || '') + (fields[1].value.trim()[0] || '')).toUpperCase() || '?';
+
+  function checkDirty() {
+    const dirty = avatarDirty || fields.some(f => f.value !== saved[f.id]);
+    pSave.disabled = !dirty;
+    pCancel.hidden = !dirty;
+    pStatus.textContent = dirty ? 'You have unsaved changes' : 'No unsaved changes';
+    if (!$('#avatar-preview img')) $('#avatar-preview').textContent = initials();
+  }
+  fields.forEach(f => f.addEventListener('input', checkDirty));
+  $('#email').addEventListener('blur', e => {
+    const v = e.target.value.trim();
+    setError(e.target, $('#email-error'), v && !validEmail(v) ? 'Enter an email like name@company.com' : '');
+  });
+  pForm.addEventListener('reset', () => {
+    setTimeout(() => {
+      fields.forEach(f => f.value = saved[f.id]);
+      setError($('#email'), $('#email-error'), '');
+      if (avatarDirty) { restoreAvatar(); }
+      checkDirty();
+    });
+  });
+  pForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const email = $('#email'); email.value = email.value.trim();
+    let ok = true;
+    if (!email.value) { setError(email, $('#email-error'), 'Email is required'); ok = false; }
+    else if (!validEmail(email.value)) { setError(email, $('#email-error'), 'Enter an email like name@company.com'); ok = false; }
+    [fields[0], fields[1]].forEach(f => { if (!f.value.trim()) { f.setAttribute('aria-invalid', 'true'); ok = false; } else f.removeAttribute('aria-invalid'); });
+    if (!ok) { pForm.querySelector('[aria-invalid="true"]').focus(); return; }
+    const emailChanged = email.value !== saved.email;
+    saved = Object.fromEntries(fields.map(f => [f.id, f.value]));
+    avatarDirty = false; savedAvatar = $('#avatar-preview').innerHTML;
+    syncMini();
+    checkDirty();
+    toast(emailChanged ? `Saved. Check ${email.value} to confirm the change.` : 'Profile saved');
+  });
+
+  /* Avatar */
+  const preview = $('#avatar-preview');
+  let savedAvatar = preview.innerHTML;
+  function syncMini() {
+    const mini = $('.js-avatar-mini');
+    mini.innerHTML = preview.innerHTML;
+  }
+  function restoreAvatar() {
+    preview.innerHTML = savedAvatar;
+    $('#avatar-remove').hidden = !preview.querySelector('img');
+    avatarDirty = false;
+  }
+  $('#avatar-input').addEventListener('change', e => {
+    const file = e.target.files[0];
+    const err = $('#avatar-error');
+    err.hidden = true;
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { err.textContent = 'That file isn’t an image. Try a JPG or PNG.'; err.hidden = false; return; }
+    if (file.size > 5 * 1024 * 1024) { err.textContent = `That image is ${(file.size / 1048576).toFixed(1)} MB. Choose one under 5 MB.`; err.hidden = false; return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      preview.innerHTML = `<img src="${reader.result}" alt="">`;
+      $('#avatar-remove').hidden = false;
+      avatarDirty = true; checkDirty();
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+  $('#avatar-remove').addEventListener('click', () => {
+    preview.textContent = initials();
+    $('#avatar-remove').hidden = true;
+    avatarDirty = true; checkDirty();
+  });
+
+  /* ---------- Password ---------- */
+  $$('.reveal').forEach(btn => btn.addEventListener('click', () => {
+    const input = $('#' + btn.getAttribute('aria-controls'));
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.textContent = show ? 'Hide' : 'Show';
+    btn.setAttribute('aria-pressed', String(show));
+  }));
+
+  const pwNew = $('#pw-new'), pwConf = $('#pw-confirm'), pwCur = $('#pw-current');
+  const levels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+  function score(pw) {
+    if (!pw) return 0;
+    let s = 0;
+    if (pw.length >= 10) s++;
+    if (pw.length >= 14) s++;
+    if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++;
+    if (/\d/.test(pw) || /[^A-Za-z0-9]/.test(pw)) s++;
+    if (pw.length < 10) s = Math.min(s, 1);
+    return Math.max(1, s);
+  }
+  pwNew.addEventListener('input', () => {
+    const lvl = score(pwNew.value);
+    $('#pw-strength').dataset.level = lvl;
+    $('#pw-strength-label').textContent = lvl ? levels[lvl] : '';
+    if (!$('#pw-new-error').hidden && pwNew.value.length >= 10) setError(pwNew, $('#pw-new-error'), '');
+    if (pwConf.value) checkMatch();
+  });
+  function checkMatch() {
+    setError(pwConf, $('#pw-confirm-error'), pwConf.value && pwConf.value !== pwNew.value ? 'Passwords don’t match' : '');
+  }
+  pwConf.addEventListener('blur', checkMatch);
+  pwConf.addEventListener('input', () => { if (!$('#pw-confirm-error').hidden) checkMatch(); });
+
+  $('#password-form').addEventListener('submit', e => {
+    e.preventDefault();
+    let first = null;
+    const fail = (input, el, msg) => { setError(input, el, msg); if (msg && !first) first = input; };
+    fail(pwCur, $('#pw-current-error'), pwCur.value ? '' : 'Enter your current password');
+    fail(pwNew, $('#pw-new-error'),
+      !pwNew.value ? 'Enter a new password' :
+      pwNew.value.length < 10 ? `Use at least 10 characters (${pwNew.value.length} so far)` :
+      pwNew.value === pwCur.value ? 'Choose a password different from your current one' : '');
+    fail(pwConf, $('#pw-confirm-error'), !pwConf.value ? 'Re-enter the new password' : pwConf.value !== pwNew.value ? 'Passwords don’t match' : '');
+    if (first) { first.focus(); return; }
+    e.target.reset();
+    $('#pw-strength').dataset.level = 0; $('#pw-strength-label').textContent = '';
+    $$('#password-form .input').forEach(i => i.type = 'password');
+    $$('#password-form .reveal').forEach(b => { b.textContent = 'Show'; b.setAttribute('aria-pressed', 'false'); });
+    $('#password-h').nextElementSibling.textContent = 'Last changed just now.';
+    toast('Password updated');
+  });
+
+  /* ---------- Notifications ---------- */
+  const notifs = [
+    { id: 'assigned', title: 'Assigned to me', desc: 'Someone assigns you a task', email: true, app: true },
+    { id: 'mentions', title: 'Mentions and replies', desc: '@mentions and replies to your comments', email: true, app: true },
+    { id: 'due', title: 'Due soon', desc: '24 hours before a task of yours is due', email: false, app: true },
+    { id: 'status', title: 'Status changes', desc: 'Tasks you follow move to a new column', email: false, app: true },
+    { id: 'project', title: 'Project updates', desc: 'Owners post a status update on your projects', email: true, app: false },
+    { id: 'product', title: 'Product news', desc: 'New Tasklane features, about once a month', email: false, app: false },
+  ];
+  $('#notif-body').innerHTML = notifs.map(n => `
+    <tr>
+      <td><div class="notif-title" id="n-${n.id}">${n.title}</div><div class="notif-desc">${n.desc}</div></td>
+      <td class="col-toggle"><input type="checkbox" role="switch" class="switch js-autosave" ${n.email ? 'checked' : ''} aria-label="Email: ${n.title}" data-label="${n.title} email"></td>
+      <td class="col-toggle"><input type="checkbox" role="switch" class="switch js-autosave" ${n.app ? 'checked' : ''} aria-label="In-app: ${n.title}" data-label="${n.title} in-app"></td>
+    </tr>`).join('');
+  $$('.js-autosave').forEach(el => el.addEventListener('change', () => {
+    const state = el.type === 'checkbox' ? (el.checked ? 'on' : 'off') : el.value;
+    toast(`${el.dataset.label}: ${state}`);
+  }));
+
+  /* ---------- Integrations ---------- */
+  const icons = {
+    slack: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="10" y="2" width="4" height="9" rx="2" fill="hsl(195 70% 48%)"/><rect x="13" y="10" width="9" height="4" rx="2" fill="hsl(150 55% 42%)"/><rect x="10" y="13" width="4" height="9" rx="2" fill="hsl(42 92% 50%)"/><rect x="2" y="10" width="9" height="4" rx="2" fill="hsl(338 70% 48%)"/></svg>`,
+    github: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-11 6"/></svg>`,
+    drive: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3h7l6 10.5h-7z" fill="hsl(42 92% 50%)"/><path d="M8.5 3 2.5 13.5 6 19.5l6-10.5z" fill="hsl(150 55% 40%)"/><path d="M6 19.5h12l3.5-6h-12z" fill="hsl(217 80% 55%)"/></svg>`,
+  };
+  const integrations = [
+    { id: 'slack', name: 'Slack', desc: 'Post task updates to channels and create tasks from messages.', connected: true, detail: 'Posting to #halcyon-product, #design-reviews' },
+    { id: 'github', name: 'GitHub', desc: 'Link pull requests to tasks and close tasks when PRs merge.', connected: true, detail: 'halcyon-studio · 7 repositories' },
+    { id: 'drive', name: 'Google Drive', desc: 'Attach Docs, Sheets, and files to tasks with live previews.', connected: false },
+  ];
+  function renderIntegrations() {
+    $('#integration-list').innerHTML = integrations.map(i => `
+      <li class="integration">
+        <span class="integration__icon">${icons[i.id]}</span>
+        <div class="integration__body">
+          <div class="integration__name">${i.name}
+            ${i.connected ? '<span class="badge badge--success">Connected</span>' : ''}
+          </div>
+          <div class="integration__meta">${i.connected ? esc(i.detail) : i.desc}</div>
+        </div>
+        ${i.connected
+          ? `<button class="btn btn--secondary btn--sm" data-int="${i.id}" aria-label="Disconnect ${i.name}">Disconnect</button>`
+          : `<button class="btn btn--secondary btn--sm" data-int="${i.id}" aria-label="Connect ${i.name}">Connect</button>`}
+      </li>`).join('');
+  }
+  renderIntegrations();
+  $('#integration-list').addEventListener('click', e => {
+    const btn = e.target.closest('[data-int]'); if (!btn) return;
+    const i = integrations.find(x => x.id === btn.dataset.int);
+    if (i.connected && !confirm(`Disconnect ${i.name}? Existing links on tasks will stop updating.`)) return;
+    i.connected = !i.connected;
+    if (i.connected && !i.detail) i.detail = 'maya.okafor@halcyon.studio · Shared drives';
+    renderIntegrations();
+    $(`[data-int="${i.id}"]`).focus();
+    toast(`${i.name} ${i.connected ? 'connected' : 'disconnected'}`);
+  });
+
+  /* ---------- Team ---------- */
+  const SEATS = 10;
+  const members = [
+    { name: 'Maya Okafor', email: 'maya.okafor@halcyon.studio', role: 'Owner', you: true, hue: 262 },
+    { name: 'Daniel Reyes', email: 'daniel.reyes@halcyon.studio', role: 'Admin', hue: 200 },
+    { name: 'Priya Raman', email: 'priya.raman@halcyon.studio', role: 'Member', hue: 340 },
+    { name: 'Tomás Lindqvist', email: 'tomas.lindqvist@halcyon.studio', role: 'Member', hue: 160 },
+    { name: 'Grace Mbeki', email: 'grace.mbeki@halcyon.studio', role: 'Member', hue: 25 },
+    { name: 'Aiko Tanaka', email: 'aiko@tanakadesign.co', role: 'Viewer', hue: 290 },
+  ];
+  let invites = [
+    { email: 'jordan.kim@halcyon.studio', role: 'Member', sent: 'Sent Dec 2' },
+    { email: 'leo.varga@northpeak.io', role: 'Viewer', sent: 'Expires Dec 9', expiring: true },
+  ];
+  const ini = n => n.split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase();
+  const roleSelect = (m, idx) => `
+    <label class="sr-only" for="role-${idx}">Role for ${esc(m.name)}</label>
+    <select class="select select--sm" id="role-${idx}" data-member="${idx}">
+      ${['Admin', 'Member', 'Viewer'].map(r => `<option ${r === m.role ? 'selected' : ''}>${r}</option>`).join('')}
+    </select>`;
+
+  function renderTeam() {
+    const used = members.length + invites.length;
+    $('#seats').innerHTML = `<span>${used} of ${SEATS} seats used</span><span class="seats__bar" aria-hidden="true"><span style="width:${used / SEATS * 100}%"></span></span>`;
+    $('#member-count').textContent = members.length;
+    $('#invite-count').textContent = invites.length || '';
+
+    $('#member-list').innerHTML = members.map((m, i) => `
+      <li class="member">
+        <span class="avatar avatar--md" style="background:hsl(${m.hue} 50% 44%)" aria-hidden="true">${ini(m.name)}</span>
+        <div class="member__info">
+          <div class="member__name">${esc(m.name)} ${m.you ? '<span class="badge badge--neutral badge--plain">You</span>' : ''}</div>
+          <div class="member__email">${esc(m.email)}</div>
+        </div>
+        <div class="member__actions">
+          ${m.role === 'Owner' ? '<span class="member__role-static">Owner</span>' : roleSelect(m, i)}
+          <span class="member__remove">${m.role === 'Owner' ? '' : `<button class="btn btn--link btn--link-danger btn--sm" data-remove="${i}" aria-label="Remove ${esc(m.name)}">Remove</button>`}</span>
+        </div>
+      </li>`).join('');
+
+    $('#invite-list').innerHTML = invites.length ? invites.map((v, i) => `
+      <li class="member">
+        <span class="avatar avatar--md avatar--pending" aria-hidden="true"><svg width="16" height="16"><use href="#i-mail"/></svg></span>
+        <div class="member__info">
+          <div class="member__name">${esc(v.email)}</div>
+          <div class="member__email">${esc(v.role)} · ${v.expiring ? `<span style="color:var(--warn-text);font-weight:500">${v.sent}</span>` : v.sent}</div>
+        </div>
+        <div class="member__actions">
+          <button class="btn btn--secondary btn--sm" data-resend="${i}" aria-label="Resend invite to ${esc(v.email)}">Resend</button>
+          <span class="member__remove"><button class="btn btn--link btn--link-danger btn--sm" data-revoke="${i}" aria-label="Revoke invite for ${esc(v.email)}">Revoke</button></span>
+        </div>
+      </li>`).join('')
+      : `<li class="empty"><svg aria-hidden="true"><use href="#i-mail"/></svg>No pending invites. Invite teammates with the form above.</li>`;
+  }
+  renderTeam();
+
+  $('#team').addEventListener('change', e => {
+    const s = e.target.closest('[data-member]'); if (!s) return;
+    const m = members[s.dataset.member]; m.role = s.value;
+    toast(`${m.name} is now ${/^[AEIOU]/.test(m.role) ? 'an' : 'a'} ${m.role}`);
+  });
+  $('#team').addEventListener('click', e => {
+    const rm = e.target.closest('[data-remove]'), rs = e.target.closest('[data-resend]'), rv = e.target.closest('[data-revoke]');
+    if (rm) {
+      const m = members[rm.dataset.remove];
+      if (!confirm(`Remove ${m.name} from Halcyon Studio? Their tasks stay but become unassigned.`)) return;
+      members.splice(rm.dataset.remove, 1); renderTeam(); toast(`${m.name} removed`);
+    } else if (rs) {
+      const v = invites[rs.dataset.resend]; v.sent = 'Sent just now'; v.expiring = false; renderTeam(); toast(`Invite resent to ${v.email}`);
+    } else if (rv) {
+      const v = invites.splice(rv.dataset.revoke, 1)[0]; renderTeam(); toast(`Invite for ${v.email} revoked`);
+    }
+  });
+
+  const invEmail = $('#invite-email'), invErr = $('#invite-error');
+  invEmail.addEventListener('input', () => { if (!invErr.hidden) setError(invEmail, invErr, ''); });
+  $('#invite-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = invEmail.value.trim().toLowerCase();
+    const msg = !v ? 'Enter an email address to invite'
+      : !validEmail(v) ? 'Enter an email like name@company.com'
+      : members.some(m => m.email === v) ? 'That person is already on the team'
+      : invites.some(i => i.email === v) ? 'An invite is already pending for that address'
+      : members.length + invites.length >= SEATS ? `All ${SEATS} seats are in use. Remove someone or upgrade your plan.` : '';
+    setError(invEmail, invErr, msg);
+    if (msg) { invEmail.focus(); return; }
+    invites.unshift({ email: v, role: $('#invite-role').value, sent: 'Sent just now' });
+    invEmail.value = '';
+    renderTeam();
+    toast(`Invite sent to ${v}`);
+  });
+
+  /* ---------- Delete account ---------- */
+  const dlg = $('#delete-dialog'), confirmInput = $('#confirm-input'), confirmBtn = $('#delete-confirm');
+  $('#delete-open').addEventListener('click', () => { confirmInput.value = ''; confirmBtn.disabled = true; dlg.showModal(); confirmInput.focus(); });
+  $('#delete-cancel').addEventListener('click', () => dlg.close());
+  confirmInput.addEventListener('input', () => { confirmBtn.disabled = confirmInput.value.trim() !== 'DELETE'; });
+  $('#delete-form').addEventListener('submit', e => {
+    if (confirmBtn.disabled) { e.preventDefault(); return; }
+    setTimeout(() => toast('Demo only — your account was not deleted'), 50);
+  });
+})();
+</script>
+</body>
+</html>

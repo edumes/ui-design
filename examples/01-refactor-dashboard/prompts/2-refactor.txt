@@ -1,0 +1,1 @@
+index.html is the admin dashboard of our online store. Refactor its UI: make it cleaner, easier to scan and easier to use. Keep the same data and features, keep it a single self-contained file with plain HTML and CSS, and overwrite index.html.
