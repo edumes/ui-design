@@ -108,3 +108,7 @@ To regenerate everything, run `./examples/reproduce.sh`. It makes 8 Claude Code 
 - Steve Krug, [*Don't Make Me Think, Revisited: A Common Sense Approach to Web Usability*](https://sensible.com/dont-make-me-think/)
 
 The skill restates the books' rules as instructions for an agent. It does not include the books.
+
+## License
+
+[MIT](LICENSE)
