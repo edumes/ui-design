@@ -12,9 +12,8 @@ The prompt doesn't mention the skill; it triggered on its own.
 
 The whole plan is in [`with-skill/test-plan.md`](with-skill/test-plan.md). It follows *Don't Make Me Think*'s DIY testing method and fits the three weeks:
 
-- **Two rounds, not one.** Four people the first morning, a lunch debrief, a week of fixes, then three or four new people to check the fixes worked.
-- **Recruiting with no budget.** Who to ask, who to leave out, and why loosely matched people are fine: most serious sign-up problems are ones anyone would hit.
-- **A script to read word for word**, written for a team that has never moderated: "we're testing the page, not you", think-aloud, and the only four prompts the facilitator may use ("What are you thinking?").
-- **Tasks that don't give away the answer.** Task 1 never names a plan, a trial or a field. Observers note whether people noticed that Pro was pre-selected and what they typed in "Workspace name", the two choices the audit flagged as risky.
-- **A same-day debrief** in which each observer writes their top three problems before anyone talks, ending with a ranked fix list with an owner for each.
-- **Printable templates:** consent form, session log, observer sheet, fix list and task cards.
+- **A dated schedule.** A practice session with a colleague, Round 1 with four people in one morning and a debrief over lunch, three days of fixes, Round 2 with three new people, then a monthly cadence after launch.
+- **Participants chosen for this page's risks.** At least two people on phones, because the page hides the panel with the trial terms below 960px; one person without a work email or company, because the form requires both.
+- **Tasks that don't give away the answer.** The wording avoids the page's own words ("Create account", "plan", "trial"). Task 2 asks people, without looking back, what they signed up for and what it will cost, to check whether they noticed that Pro was pre-selected. Task 3 uses the page's built-in "already registered" address to test the error state.
+- **A script for first-time facilitators,** the only prompts they may use, and why the page's designer should not facilitate.
+- **A same-day debrief** in which each observer writes the three worst problems before anyone talks, ending in a ranked fix list.

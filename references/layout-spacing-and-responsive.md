@@ -4,7 +4,7 @@ Read this reference when laying out new screens, defining spacing tokens, fixing
 
 ## Spacing
 
-### LAY-01: Start with Too Much White Space and Trim Deliberately `[RUI-C03-01, RUI-C03-07]`
+### Start with Too Much White Space and Trim Deliberately
 
 - **Trigger:** Laying out any new screen, dashboard, form, card, or table, or cleaning up a congested interface.
 - **Rule (IF → THEN):**
@@ -17,7 +17,7 @@ Read this reference when laying out new screens, defining spacing tokens, fixing
   - *Good:* Generous `24px` outer container padding and `12px`/`24px` internal rhythm trimmed only where scanning genuinely improves.
 - **Audit check:** Did the layout start with generous white space and tighten only where intentional density adds clarity? (`Yes`/`No`)
 
-### LAY-02: Establish a Non-Linear Spacing and Sizing Scale `[RUI-C03-02]`
+### Establish a Non-Linear Spacing and Sizing Scale
 
 - **Trigger:** Assigning `margin`, `padding`, `gap`, `width`, or `height` across components or tokens.
 - **Rule (IF → THEN):**
@@ -30,7 +30,7 @@ Read this reference when laying out new screens, defining spacing tokens, fixing
   - *Good:* Consistent `24px` outer padding and `12px` internal stack gaps drawn strictly from the discrete scale.
 - **Audit check:** Are all `margin`, `padding`, `gap`, and dimension values taken strictly from a non-linear discrete scale with zero ad-hoc pixel tweaks? (`Yes`/`No`)
 
-### LAY-03: Avoid Ambiguous Spacing in Unbordered Groups `[RUI-C03-08]`
+### Avoid Ambiguous Spacing in Unbordered Groups
 
 - **Trigger:** Grouping related elements without explicit borders or background fills (stacked form fields, heading + paragraph sections, list rows, inline metadata clusters).
 - **Rule (IF → THEN):**
@@ -45,7 +45,7 @@ Read this reference when laying out new screens, defining spacing tokens, fixing
 
 ## Widths and Containers
 
-### LAY-04: Size Each Section by Its Content and Shrink the Initial Canvas `[RUI-C03-03]`
+### Size Each Section by Its Content and Shrink the Initial Canvas
 
 - **Trigger:** Designing focused screens (login, shopping cart, single-column settings, simple forms) on wide desktop monitors.
 - **Rule (IF → THEN):**
@@ -59,7 +59,7 @@ Read this reference when laying out new screens, defining spacing tokens, fixing
   - *Good:* Full-width navbar paired with a narrow, centered `Welcome Back!` card surrounded by clean open space.
 - **Audit check:** Does every block use only the width its content needs, without artificial full-width stretching? (`Yes`/`No`)
 
-### LAY-05: Use `max-width` and Fixed Sidebars Instead of Rigid Fluid Grids `[RUI-C03-04, RUI-C03-06]`
+### Use `max-width` and Fixed Sidebars Instead of Rigid Fluid Grids
 
 - **Trigger:** Defining responsive container widths, sidebar + workspace layouts, or widths of internal sub-elements.
 - **Rule (IF → THEN):**
@@ -71,7 +71,7 @@ Read this reference when laying out new screens, defining spacing tokens, fixing
 
 ## Responsive, Mobile, and Print
 
-### LAY-06: Scale Viewports and Component Variants Non-Proportionally `[RUI-C03-05]`
+### Scale Viewports and Component Variants Non-Proportionally
 
 - **Trigger:** Adapting typography/layouts from desktop down to mobile, or designing `sm`/`md`/`lg` variants of a component (such as buttons).
 - **Rule (IF → THEN):**
@@ -80,7 +80,7 @@ Read this reference when laying out new screens, defining spacing tokens, fixing
 - **Anti-pattern:** Applying a uniform `-25%` scale across mobile viewports, or scaling button font size and horizontal/vertical padding proportionally like zooming an image.
 - **Audit check:** Do large elements shrink faster than small elements on compact screens, and do component variants tune font size and paddings independently? (`Yes`/`No`)
 
-### LAY-07: Prioritize Mobile Tasks Without Crippling Full Capability or Deep Links `[DMMT-C10-02]`
+### Prioritize Mobile Tasks Without Crippling Full Capability or Deep Links
 - **IF** adapting a full web application to small viewports **→ THEN** never sacrifice usability to manage screen real estate:
   1. Do not permanently strip capabilities assuming mobile users only act "on the go"—place urgent/frequent tasks close at hand and keep secondary capabilities reachable in a few obvious taps.
   2. Never redirect mobile deep links (from email or social shares) to the mobile Home page; route directly to the target content.
@@ -90,11 +90,11 @@ Read this reference when laying out new screens, defining spacing tokens, fixing
 - **Note:** Mobile structures can be deeper than desktop ones; extra taps are fine as long as users stay confident that what they want is further down that path.
 - **Anti-pattern:** Dead-end mobile subsets, deep links dumping users at the mobile front door, or oversized responsive assets stalling over cellular connections.
 
-### LAY-08: Build Mobile Learnability and Memorability Into the UI—Not Tutorials `[DMMT-C10-02]`
+### Build Mobile Learnability and Memorability Into the UI—Not Tutorials
 - **IF** designing gesture-driven or minimalist mobile interfaces **→ THEN** make core actions visibly discoverable and easy to learn on first use—because if an app is easy to learn the first time, it is easy to relearn the second time (memorability). Never rely on upfront onboarding tours or hidden gestures to compensate for invisible controls, and never pursue "delight" at the expense of basic usability.
 - **Anti-pattern:** Requiring a 10-screen gesture tutorial for basic CRUD actions that users forget by their second session, leading to app abandonment.
 
-### LAY-09: Provide Clean Printer-Friendly Stylesheets `[DMMT-C11-01]`
+### Provide Clean Printer-Friendly Stylesheets
 - **IF** building articles, reports, receipts, invoices, or multi-section reference pages **→ THEN** add `@media print` rules that strip ads, banners, and navigation chrome while **preserving** all editorial illustrations, photos, charts, and figures.
 - **Anti-pattern:** Printing banner ads onto paper or stripping informative images/diagrams out of print views.
 
@@ -127,8 +127,8 @@ Read this reference when laying out new screens, defining spacing tokens, fixing
 | App sidebar + workspace | Fixed sidebar width + `flex: 1` main workspace | `25%` / `75%` fluid grid columns |
 | Unbordered form groups | Tight inner gap (`4px`–`8px`) + wider outer gap (`24px`) | Identical `16px` spacing everywhere |
 | Component size variants | Independent `font-size`, `padding-x`, `padding-y` per size | Uniform percentage zoom multiplier |
-| Narrow element in a wide UI (`LAY-04`) | Split supporting content into a second column | Stretching the element past its optimal width |
-| Clean print output (`LAY-09`) | `@media print` hiding `<header>`, `<nav>`, `<aside>`, and ad slots | Hiding `<figure>` or charts |
+| Narrow element in a wide UI | Split supporting content into a second column | Stretching the element past its optimal width |
+| Clean print output | `@media print` hiding `<header>`, `<nav>`, `<aside>`, and ad slots | Hiding `<figure>` or charts |
 
 ## Domain Audit Checklist
 - [ ] Layout begins with generous white space and tightens only where clearly justified.

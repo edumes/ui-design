@@ -4,7 +4,7 @@ Read this reference during visual polish when simulating light and elevation sha
 
 ## Light and Elevation
 
-### DEPTH-01: Simulate Light from Above (Raised & Inset) Without Photorealism `[RUI-C06-01, RUI-C06-04]`
+### Simulate Light from Above (Raised & Inset) Without Photorealism
 
 - **Trigger:** Styling elements meant to feel raised off the surface (buttons, raised panels) or recessed into the surface (`well`, text `input`, `checkbox`).
 - **Rule (IF → THEN):** Assume light comes from above and the viewer looks slightly downward:
@@ -18,7 +18,7 @@ Read this reference during visual polish when simulating light and elevation sha
 - **When NOT to apply:** Stop once subtle physical cues establish depth—never chase photorealism at the expense of clean scannability.
 - **Audit check:** Do raised and inset components consistently emulate light from above with tight contact blur and zero photorealistic clutter? (`Yes`/`No`)
 
-### DEPTH-02: Map Shadows to a ~5-Level Z-Axis Elevation Scale and Interaction States `[RUI-C06-02, RUI-C06-03]`
+### Map Shadows to a ~5-Level Z-Axis Elevation Scale and Interaction States
 
 - **Trigger:** Defining `box-shadow` tokens, assigning elevation to components, or styling drag-and-drop and active button states.
 - **Rule (IF → THEN):**
@@ -32,7 +32,7 @@ Read this reference during visual polish when simulating light and elevation sha
 - **Anti-pattern:** Authoring ad-hoc one-off shadows per component, putting modal-sized shadows on low-priority cards, or keeping static shadows during drag/press actions.
 - **Audit check:** Are all shadows selected from a fixed ~5-step z-axis scale with interactive elevation shifts on drag and press, and do two-part shadows lose their tight component as elevation rises? (`Yes`/`No`)
 
-### DEPTH-03: Create Depth in Flat Designs and Overlap Layers Deliberately `[RUI-C06-05]`
+### Create Depth in Flat Designs and Overlap Layers Deliberately
 
 - **Trigger:** Building depth without blurred drop shadows (flat design) or adding layered separation across page sections and media widgets.
 - **Rule (IF → THEN):**
@@ -44,7 +44,7 @@ Read this reference during visual polish when simulating light and elevation sha
 
 ## Media Assets
 
-### DEPTH-04: Respect Intended Asset Scale and Frame User-Uploaded Images `[RUI-C07-01, RUI-C07-02, RUI-C07-03, RUI-C07-04]`
+### Respect Intended Asset Scale and Frame User-Uploaded Images
 
 - **Trigger:** Embedding product screenshots, icons/favicons, photography with overlaid text, or user-uploaded avatars/product photos.
 - **Rule (IF → THEN):**
@@ -68,18 +68,18 @@ Read this reference during visual polish when simulating light and elevation sha
 
 ## Finishing Touches
 
-### DEPTH-05: Reduce Border Clutter and Apply Targeted Accent Borders `[RUI-C08-01, RUI-C08-03]`
+### Reduce Border Clutter and Apply Targeted Accent Borders
 
 - **Trigger:** Auditing busy line-heavy layouts or polishing plain functional screens that lack photography/illustrations.
 - **Rule (IF → THEN):**
   - **IF** separating adjacent areas or groups → **THEN** before reaching for a border, try a **`box-shadow`** (works best when the element's color differs from the background), **two slightly different background colors**, or **extra spacing**.
   - **IF** two adjacent blocks already have distinct background colors **AND** a border between them → **THEN** **remove the border**.
   - **IF** a clean functional UI lacks photos/illustrations and feels visually bland → **THEN** add **colored accent borders** across the top of a card, on active nav items, along the side of an alert, as a short accent under a headline, or across the top of the layout.
-- **Trade-off (Borders):** Remove borders whenever a shadow, background contrast, or spacing suffices. If a soft border must stay but looks too faint, increase its width (e.g., `1px` → `2px`) instead of darkening it `[RUI-C02-06]`.
+- **Trade-off (Borders):** Remove borders whenever a shadow, background contrast, or spacing suffices. If a soft border must stay but looks too faint, increase its width (e.g., `1px` → `2px`) instead of darkening it.
 - **Anti-pattern:** Keeping divider lines between two already-contrasted fills or boxing every sub-section when extra whitespace cleanly separates groups.
 - **Audit check:** Were redundant borders between distinct fills removed, and are any colored borders placed intentionally as focused accents? (`Yes`/`No`)
 
-### DEPTH-06: Prioritize Empty States `[RUI-C08-02]`
+### Prioritize Empty States
 
 - **Trigger:** Designing any list, table, feed, dashboard, or module that starts empty before user-generated data exists.
 - **Rule (IF → THEN):** **IF** a screen depends on user-generated content → **THEN** design the empty state as a primary experience:
@@ -89,7 +89,7 @@ Read this reference during visual polish when simulating light and elevation sha
 - **Anti-pattern:** Rendering empty table columns, filters, and tabs above a dry `"No items found"` line as a new user's first encounter with a feature.
 - **Audit check:** Does the empty state show an engaging visual, highlight the creation CTA, and hide inactive controls until content exists? (`Yes`/`No`)
 
-### DEPTH-07: Supercharge Defaults and Rethink Standard Controls `[RUI-C08-04]`
+### Supercharge Defaults and Rethink Standard Controls
 
 - **Trigger:** Polishing lists, testimonials, links, form checkboxes/radios, dropdown menus, data tables, or prominent radio selections.
 - **Rule (IF → THEN):**
@@ -102,7 +102,7 @@ Read this reference during visual polish when simulating light and elevation sha
 - **When NOT to apply:** Never merge table columns when the secondary column must remain independently sortable.
 - **Audit check:** Were plain defaults upgraded where appropriate, and were dropdowns, non-sortable table columns, and prominent radio groups evaluated for richer structures? (`Yes`/`No`)
 
-### DEPTH-08: Decorate Plain Backgrounds Without Hurting Readability `[RUI-C08-05]`
+### Decorate Plain Backgrounds Without Hurting Readability
 
 - **Trigger:** A design with good hierarchy, spacing, and typography still feels plain or monotonous.
 - **Rule (IF → THEN):** **IF** a page or panel feels flat → **THEN** add interest to a few backgrounds without altering the design:

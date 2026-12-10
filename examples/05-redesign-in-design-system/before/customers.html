@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clientes · Rota ERP</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/components.css">
+</head>
+<body>
+
+  <!-- Inline icon sprite (no external assets) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4.1a4 4 0 0 1 0 7.8"/><path d="M22 21a7 7 0 0 0-4-6.3"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 5h12v11H2Z"/><path d="M14 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-in" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 21h16"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7Z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20V9"/><path d="m7 14 5-5 5 5"/><path d="M5 4h14"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-filter-x" viewBox="0 0 24 24"><path d="M3 4h18l-7 8v6l-4 2v-8Z"/><path d="m17 17 4 4M21 17l-4 4"/></symbol>
+  </svg>
+
+  <div class="app">
+
+    <!-- ================================================================
+         Sidebar
+         ================================================================ -->
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="sidebar__brand">
+        <span class="sidebar__logo" aria-hidden="true">R</span>
+        Rota ERP
+      </div>
+
+      <nav class="sidebar__nav">
+        <div class="sidebar__section">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-home"/></svg>Painel</a></li>
+          </ul>
+        </div>
+
+        <div class="sidebar__section">
+          <p class="sidebar__heading">Comercial</p>
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-cart"/></svg>Pedidos de venda<span class="nav-link__count">12</span></a></li>
+            <li><a class="nav-link" href="customers.html" aria-current="page"><svg class="icon icon--md" aria-hidden="true"><use href="#i-users"/></svg>Clientes<span class="nav-link__count">248</span></a></li>
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-truck"/></svg>Entregas</a></li>
+          </ul>
+        </div>
+
+        <div class="sidebar__section">
+          <p class="sidebar__heading">Suprimentos</p>
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-box"/></svg>Produtos</a></li>
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-layers"/></svg>Estoque</a></li>
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-file"/></svg>Compras</a></li>
+          </ul>
+        </div>
+
+        <div class="sidebar__section">
+          <p class="sidebar__heading">Financeiro</p>
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-in"/></svg>Contas a receber<span class="nav-link__count">7</span></a></li>
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-out"/></svg>Contas a pagar</a></li>
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-file"/></svg>Notas fiscais</a></li>
+          </ul>
+        </div>
+
+        <div class="sidebar__section">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-settings"/></svg>Configurações</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar__footer">
+        <span class="avatar" aria-hidden="true">AL</span>
+        <div>
+          <strong>Ana Lima</strong>
+          <span>Distribuidora Andrade</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================================================================
+         Content
+         ================================================================ -->
+    <div class="app__content">
+
+      <header class="topbar">
+        <nav aria-label="Trilha de navegação">
+          <ol class="breadcrumb">
+            <li><a href="#">Comercial</a></li>
+            <li><span aria-current="page">Clientes</span></li>
+          </ol>
+        </nav>
+        <div class="topbar__actions">
+          <button class="btn btn--ghost btn--icon" type="button" aria-label="Ajuda">
+            <svg class="icon icon--md" aria-hidden="true"><use href="#i-help"/></svg>
+          </button>
+          <button class="btn btn--ghost btn--icon" type="button" aria-label="Notificações (3 novas)">
+            <svg class="icon icon--md" aria-hidden="true"><use href="#i-bell"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="app__main">
+
+        <div class="page-header">
+          <div>
+            <h1 class="page-header__title">Clientes</h1>
+            <p class="page-header__description">Cadastro de clientes, limites de crédito e situação financeira.</p>
+          </div>
+          <div class="page-header__actions">
+            <button class="btn btn--secondary" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>
+              Importar
+            </button>
+            <button class="btn btn--secondary" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              Exportar
+            </button>
+            <a class="btn btn--primary" href="#">
+              <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+              Novo cliente
+            </a>
+          </div>
+        </div>
+
+        <section class="card" aria-labelledby="customers-caption">
+
+          <form class="toolbar" role="search" action="#">
+            <div class="field toolbar__grow">
+              <label class="field__label" for="q">Buscar</label>
+              <div class="input-group">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="input" id="q" name="q" type="search" placeholder="Razão social, nome fantasia, CNPJ ou cidade">
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="status">Situação</label>
+              <select class="select" id="status" name="status">
+                <option value="">Todas</option>
+                <option>Ativo</option>
+                <option>Em análise</option>
+                <option>Inadimplente</option>
+                <option>Bloqueado</option>
+                <option>Inativo</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="seller">Vendedor</label>
+              <select class="select" id="seller" name="seller">
+                <option value="">Todos</option>
+                <option>Juliana Costa</option>
+                <option>Marcos Oliveira</option>
+                <option>Patrícia Souza</option>
+                <option>Rafael Almeida</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="uf">UF</label>
+              <select class="select" id="uf" name="uf">
+                <option value="">Todas</option>
+                <option>BA</option>
+                <option>GO</option>
+                <option>MG</option>
+                <option>PE</option>
+                <option>PR</option>
+                <option>SC</option>
+                <option>SP</option>
+              </select>
+            </div>
+
+            <div class="toolbar__end">
+              <button class="btn btn--ghost" type="reset">Limpar filtros</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table class="table">
+              <caption id="customers-caption" class="visually-hidden">Lista de clientes</caption>
+              <thead>
+                <tr>
+                  <th scope="col" class="col-check"><input class="checkbox" type="checkbox" aria-label="Selecionar todos os clientes da página"></th>
+                  <th scope="col">Cliente</th>
+                  <th scope="col">CNPJ</th>
+                  <th scope="col">Cidade / UF</th>
+                  <th scope="col">Vendedor</th>
+                  <th scope="col" class="col-num">Limite de crédito</th>
+                  <th scope="col" class="col-num">Em aberto</th>
+                  <th scope="col">Última compra</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col" class="col-actions"><span class="visually-hidden">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="col-check"><input class="checkbox" type="checkbox" aria-label="Selecionar Supermercado Bom Preço Ltda"></td>
+                  <td>
+                    <div class="cell-primary">
+                      <a class="cell-primary__title" href="#">Supermercado Bom Preço Ltda</a>
+                      <span class="cell-primary__meta">Bom Preço Taquaral · Cód. 000184</span>
+                    </div>
+                  </td>
+                  <td class="text-mono">23.481.096/0001-52</td>
+                  <td>Campinas / SP</td>
+                  <td>Marcos Oliveira</td>
+                  <td class="col-num">R$ 25.000,00</td>
+                  <td class="col-num">R$ 8.430,75</td>
+                  <td class="text-number">08/12/2026</td>
+                  <td><span class="badge badge--success">Ativo</span></td>
+                  <td class="col-actions"><button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Mais ações para Supermercado Bom Preço Ltda"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></td>
+                </tr>
+                <tr>
+                  <td class="col-check"><input class="checkbox" type="checkbox" aria-label="Selecionar Atacarejo Nordeste Comércio de Alimentos Ltda"></td>
+                  <td>
+                    <div class="cell-primary">
+                      <a class="cell-primary__title" href="#">Atacarejo Nordeste Comércio de Alimentos Ltda</a>
+                      <span class="cell-primary__meta">Atacarejo Nordeste · Cód. 000097</span>
+                    </div>
+                  </td>
+                  <td class="text-mono">34.560.781/0002-14</td>
+                  <td>Feira de Santana / BA</td>
+                  <td>Rafael Almeida</td>
+                  <td class="col-num">R$ 60.000,00</td>
+                  <td class="col-num">R$ 41.280,90</td>
+                  <td class="text-number">09/12/2026</td>
+                  <td><span class="badge badge--success">Ativo</span></td>
+                  <td class="col-actions"><button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Mais ações para Atacarejo Nordeste Comércio de Alimentos Ltda"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></td>
+                </tr>
+                <tr>
+                  <td class="col-check"><input class="checkbox" type="checkbox" aria-label="Selecionar Padaria e Confeitaria Pão Dourado ME"></td>
+                  <td>
+                    <div class="cell-primary">
+                      <a class="cell-primary__title" href="#">Padaria e Confeitaria Pão Dourado ME</a>
+                      <span class="cell-primary__meta">Pão Dourado · Cód. 000231</span>
+                    </div>
+                  </td>
+                  <td class="text-mono">07.894.215/0001-63</td>
+                  <td>Uberlândia / MG</td>
+                  <td>Marcos Oliveira</td>
+                  <td class="col-num">R$ 8.000,00</td>
+                  <td class="col-num text-danger">R$ 3.912,40</td>
+                  <td class="text-number">22/11/2026</td>
+                  <td><span class="badge badge--warning">Inadimplente</span></td>
+                  <td class="col-actions"><button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Mais ações para Padaria e Confeitaria Pão Dourado ME"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></td>
+                </tr>
+                <tr>
+                  <td class="col-check"><input class="checkbox" type="checkbox" aria-label="Selecionar Distribuidora de Bebidas Vale Verde Ltda"></td>
+                  <td>
+                    <div class="cell-primary">
+                      <a class="cell-primary__title" href="#">Distribuidora de Bebidas Vale Verde Ltda</a>
+                      <span class="cell-primary__meta">Vale Verde Bebidas · Cód. 000052</span>
+                    </div>
+                  </td>
+                  <td class="text-mono">41.205.663/0001-90</td>
+                  <td>Joinville / SC</td>
+                  <td>Rafael Almeida</td>
+                  <td class="col-num">R$ 40.000,00</td>
+                  <td class="col-num">R$ 18.760,35</td>
+                  <td class="text-number">03/12/2026</td>
+                  <td><span class="badge badge--success">Ativo</span></td>
+                  <td class="col-actions"><button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Mais ações para Distribuidora de Bebidas Vale Verde Ltda"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></td>
+                </tr>
+                <tr>
+                  <td class="col-check"><input class="checkbox" type="checkbox" aria-label="Selecionar Kátia Regina dos Santos MEI"></td>
+                  <td>
+                    <div class="cell-primary">
+                      <a class="cell-primary__title" href="#">Kátia Regina dos Santos MEI</a>
+                      <span class="cell-primary__meta">Minimercado Dona Kátia · Cód. 000248</span>
+                    </div>
+                  </td>
+                  <td class="text-mono">45.890.112/0001-46</td>
+                  <td>Caruaru / PE</td>
+                  <td>Patrícia Souza</td>
+                  <td class="col-num">R$ 3.000,00</td>
+                  <td class="col-num">R$ 0,00</td>
+                  <td class="text-muted">Sem compras</td>
+                  <td><span class="badge badge--info">Em análise</span></td>
+                  <td class="col-actions"><button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Mais ações para Kátia Regina dos Santos MEI"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></td>
+                </tr>
+                <tr>
+                  <td class="col-check"><input class="checkbox" type="checkbox" aria-label="Selecionar Mercearia Irmãos Ferreira Ltda"></td>
+                  <td>
+                    <div class="cell-primary">
+                      <a class="cell-primary__title" href="#">Mercearia Irmãos Ferreira Ltda</a>
+                      <span class="cell-primary__meta">Mercearia Ferreira · Cód. 000136</span>
+                    </div>
+                  </td>
+                  <td class="text-mono">11.302.457/0001-08</td>
+                  <td>Ribeirão Preto / SP</td>
+                  <td>Juliana Costa</td>
+                  <td class="col-num">R$ 12.000,00</td>
+                  <td class="col-num">R$ 0,00</td>
+                  <td class="text-number">05/12/2026</td>
+                  <td><span class="badge badge--success">Ativo</span></td>
+                  <td class="col-actions"><button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Mais ações para Mercearia Irmãos Ferreira Ltda"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></td>
+                </tr>
+                <tr>
+                  <td class="col-check"><input class="checkbox" type="checkbox" aria-label="Selecionar Lanchonete Sabor da Esquina Ltda"></td>
+                  <td>
+                    <div class="cell-primary">
+                      <a class="cell-primary__title" href="#">Lanchonete Sabor da Esquina Ltda</a>
+                      <span class="cell-primary__meta">Sabor da Esquina · Cód. 000173</span>
+                    </div>
+                  </td>
+                  <td class="text-mono">28.117.940/0001-31</td>
+                  <td>Londrina / PR</td>
+                  <td>Patrícia Souza</td>
+                  <td class="col-num">R$ 5.000,00</td>
+                  <td class="col-num text-danger">R$ 5.640,00</td>
+                  <td class="text-number">14/10/2026</td>
+                  <td><span class="badge badge--danger">Bloqueado</span></td>
+                  <td class="col-actions"><button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Mais ações para Lanchonete Sabor da Esquina Ltda"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></td>
+                </tr>
+                <tr>
+                  <td class="col-check"><input class="checkbox" type="checkbox" aria-label="Selecionar Hortifruti Quintal Verde Ltda"></td>
+                  <td>
+                    <div class="cell-primary">
+                      <a class="cell-primary__title" href="#">Hortifruti Quintal Verde Ltda</a>
+                      <span class="cell-primary__meta">Quintal Verde · Cód. 000119</span>
+                    </div>
+                  </td>
+                  <td class="text-mono">30.428.871/0001-03</td>
+                  <td>Sorocaba / SP</td>
+                  <td>Juliana Costa</td>
+                  <td class="col-num">R$ 20.000,00</td>
+                  <td class="col-num">R$ 6.845,10</td>
+                  <td class="text-number">07/12/2026</td>
+                  <td><span class="badge badge--success">Ativo</span></td>
+                  <td class="col-actions"><button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Mais ações para Hortifruti Quintal Verde Ltda"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></td>
+                </tr>
+                <tr>
+                  <td class="col-check"><input class="checkbox" type="checkbox" aria-label="Selecionar Empório Santa Luzia Ltda"></td>
+                  <td>
+                    <div class="cell-primary">
+                      <a class="cell-primary__title" href="#">Empório Santa Luzia Ltda</a>
+                      <span class="cell-primary__meta">Empório Santa Luzia · Cód. 000088</span>
+                    </div>
+                  </td>
+                  <td class="text-mono">19.645.302/0001-77</td>
+                  <td>Juiz de Fora / MG</td>
+                  <td>Juliana Costa</td>
+                  <td class="col-num">R$ 15.000,00</td>
+                  <td class="col-num">R$ 2.150,00</td>
+                  <td class="text-number">30/11/2026</td>
+                  <td><span class="badge badge--success">Ativo</span></td>
+                  <td class="col-actions"><button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Mais ações para Empório Santa Luzia Ltda"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></td>
+                </tr>
+                <tr>
+                  <td class="col-check"><input class="checkbox" type="checkbox" aria-label="Selecionar Restaurante Fogão Mineiro Ltda"></td>
+                  <td>
+                    <div class="cell-primary">
+                      <a class="cell-primary__title" href="#">Restaurante Fogão Mineiro Ltda</a>
+                      <span class="cell-primary__meta">Fogão Mineiro · Cód. 000041</span>
+                    </div>
+                  </td>
+                  <td class="text-mono">16.773.509/0001-25</td>
+                  <td>Goiânia / GO</td>
+                  <td>Marcos Oliveira</td>
+                  <td class="col-num">R$ 10.000,00</td>
+                  <td class="col-num">R$ 0,00</td>
+                  <td class="text-number">12/06/2026</td>
+                  <td><span class="badge">Inativo</span></td>
+                  <td class="col-actions"><button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Mais ações para Restaurante Fogão Mineiro Ltda"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="pagination" aria-label="Paginação de clientes">
+            <p class="pagination__summary">
+              Mostrando <strong>1–10</strong> de <strong>248</strong> clientes
+            </p>
+            <div class="pagination__controls">
+              <div class="pagination__size">
+                <label for="page-size">Por página</label>
+                <select class="select" id="page-size">
+                  <option selected>10</option>
+                  <option>25</option>
+                  <option>50</option>
+                  <option>100</option>
+                </select>
+              </div>
+              <ul class="pagination__pages">
+                <li><a class="page-link" aria-disabled="true" aria-label="Página anterior"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></a></li>
+                <li><a class="page-link" href="#" aria-current="page">1</a></li>
+                <li><a class="page-link" href="#">2</a></li>
+                <li><a class="page-link" href="#">3</a></li>
+                <li><span class="page-gap" aria-hidden="true">…</span></li>
+                <li><a class="page-link" href="#" aria-label="Página 25">25</a></li>
+                <li><a class="page-link" href="#" aria-label="Próxima página"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+              </ul>
+            </div>
+          </nav>
+        </section>
+
+        <!-- Empty state: shown in place of the table + pagination when the
+             filters return no customers. Remove `hidden` to preview it. -->
+        <section class="card" hidden>
+          <div class="empty-state">
+            <div class="empty-state__icon" aria-hidden="true">
+              <svg class="icon"><use href="#i-filter-x"/></svg>
+            </div>
+            <h2 class="empty-state__title">Nenhum cliente encontrado</h2>
+            <p class="empty-state__description">
+              Nenhum cliente corresponde à busca “Mercado Central” com a situação “Bloqueado”.
+              Revise os filtros ou cadastre um novo cliente.
+            </p>
+            <div class="empty-state__actions">
+              <button class="btn btn--secondary" type="button">Limpar filtros</button>
+              <a class="btn btn--primary" href="#">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+                Novo cliente
+              </a>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+</body>
+</html>

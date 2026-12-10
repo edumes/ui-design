@@ -4,7 +4,7 @@ Read this reference when defining design-system color tokens, building multi-sha
 
 ## Palette Construction
 
-### COLOR-01: Ditch Hex and RGB for HSL `[RUI-C05-01]`
+### Ditch Hex and RGB for HSL
 
 - **Trigger:** Choosing, adjusting, or systematizing UI colors in CSS or design tokens.
 - **Rule (IF → THEN):** **IF** authoring or tuning UI color shades → **THEN** work in **HSL** (`hue`, `saturation`, `lightness`) instead of Hex or RGB so visually related shades stay intuitive and traceable in code:
@@ -15,7 +15,7 @@ Read this reference when defining design-system color tokens, building multi-sha
 - **Note:** Don't confuse HSL with HSB (common in design software): HSB brightness is not HSL lightness, and browsers only understand HSL.
 - **Audit check:** Are palette tokens and shade adjustments authored and reasoned about in HSL rather than Hex/RGB guesswork? (`Yes`/`No`)
 
-### COLOR-02: Build a Complete Multi-Shade Palette, Not 5 Hex Codes `[RUI-C05-04, RUI-C05-06]`
+### Build a Complete Multi-Shade Palette, Not 5 Hex Codes
 
 - **Trigger:** Setting up the color palette for a real web application or complex dashboard.
 - **Rule (IF → THEN):** **IF** creating an application color palette → **THEN** organize it into three categories with real tonal depth instead of 5 isolated swatches:
@@ -25,7 +25,7 @@ Read this reference when defining design-system color tokens, building multi-sha
 - **Anti-pattern:** Starting a real system with 5 single hex codes or only 3–4 greys, forcing constant ad-hoc picks between shade #2 and shade #3.
 - **Audit check:** Does the palette organize 8–10 greys (no pure black) plus 5–10 curated shades per primary and semantic/accent hue? (`Yes`/`No`)
 
-### COLOR-03: Define Shades Up Front Using the 9-Step (`100`–`900`) Anchor Workflow `[RUI-C05-06]`
+### Define Shades Up Front Using the 9-Step (`100`–`900`) Anchor Workflow
 
 - **Trigger:** Generating lighter and darker shades for any color family in the design system.
 - **Rule (IF → THEN):**
@@ -40,7 +40,7 @@ Read this reference when defining design-system color tokens, building multi-sha
 - **Anti-pattern:** Calling `lighten()`/`darken()` across stylesheets and accumulating 35 nearly indistinguishable variations of blue.
 - **Audit check:** Are all tints and shades selected from pre-defined curated ramps (`100`–`900`) with zero runtime `lighten()`/`darken()` calls? (`Yes`/`No`)
 
-### COLOR-04: Compensate Extreme Lightness and Shape Grey Temperature with Saturation `[RUI-C05-02, RUI-C05-05, RUI-C05-07]`
+### Compensate Extreme Lightness and Shape Grey Temperature with Saturation
 
 - **Trigger:** Tuning the light (`100`–`200`) and dark (`800`–`900`) ends of any HSL ramp, or calibrating neutral greys to brand tone.
 - **Rule (IF → THEN):**
@@ -55,7 +55,7 @@ Read this reference when defining design-system color tokens, building multi-sha
 
 ## Text on Color and Contrast
 
-### COLOR-05: Never Use Neutral Grey Text on Colored Backgrounds `[RUI-C02-09]`
+### Never Use Neutral Grey Text on Colored Backgrounds
 
 - **Trigger:** De-emphasizing secondary or supporting copy placed on a colored panel, card, banner, or header.
 - **Rule (IF → THEN):** **IF** softening secondary text on a colored background → **THEN** do **NOT** use neutral grey (`S = 0%`, e.g., `hsl(0, 0%, 78%)`); instead reduce contrast by hand-picking a color with the **same hue as the background**, adjusting saturation and lightness until it looks right.
@@ -66,7 +66,7 @@ Read this reference when defining design-system color tokens, building multi-sha
   - *Good:* White heading + lighter hue-matched teal subtitle receding smoothly into the surface.
 - **Audit check:** Does all secondary text on colored backgrounds tint toward the surface hue rather than using neutral grey (`S = 0%`)? (`Yes`/`No`)
 
-### COLOR-06: Enforce WCAG Contrast and Flip Contrast to Protect Hierarchy `[RUI-C05-03]`
+### Enforce WCAG Contrast and Flip Contrast to Protect Hierarchy
 
 - **Trigger:** Validating accessibility on any text/background pair, or styling colored badges, pills, tags, and soft alerts.
 - **Rule (IF → THEN):**
@@ -81,7 +81,7 @@ Read this reference when defining design-system color tokens, building multi-sha
   - *Good:* Dark green/amber/red text (`800`–`900`) on light green/amber/red fill (`100`) passing `4.5:1` while staying calm.
 - **Audit check:** Do all text pairs pass `4.5:1` (`< ~18px`) or `3:1` (large), and do non-protagonist colored elements flip to dark text on light fills when dark fills disrupt hierarchy? (`Yes`/`No`)
 
-### COLOR-07: Never Rely on Color Alone `[RUI-C05-08]`
+### Never Rely on Color Alone
 
 - **Trigger:** Using color to encode meaning: positive/negative trends, statuses, errors, chart series, calendar categories.
 - **Rule (IF → THEN):**
@@ -105,7 +105,7 @@ Read this reference when defining design-system color tokens, building multi-sha
 }
 ```
 
-## Quick-Reference: 9-Shade Anchor Map `[RUI-C05-03, RUI-C05-06]`
+## Quick-Reference: 9-Shade Anchor Map
 
 | Token | Construction Order | Typical UI Role |
 | :--- | :--- | :--- |

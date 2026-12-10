@@ -8,8 +8,9 @@
 # Both leave out user settings, plugins, MCP servers and CLAUDE.md files, so the
 # skill is the only difference between them. Built-in skills stay on in both.
 #
-# Usage: run.sh <with|without> <prompt-file> <out-dir> [input-html]
-#   input-html is copied into the folder as index.html before the run.
+# Usage: run.sh <with|without> <prompt-file> <out-dir> [input]
+#   input is an HTML file, copied into the folder as index.html, or a folder,
+#   whose contents are copied into the folder as they are.
 #   MODEL picks the model (default claude-opus-5-5); LOG saves the transcript.
 set -euo pipefail
 
@@ -22,15 +23,17 @@ if [[ $variant == with ]]; then
   mkdir -p "$work/.claude/skills/ui-design"
   cp -R "$root/SKILL.md" "$root/references" "$work/.claude/skills/ui-design/"
 fi
-[[ -n $input ]] && cp "$input" "$work/index.html"
+if [[ -d $input ]]; then cp -R "$input"/. "$work"/
+elif [[ -n $input ]]; then cp "$input" "$work/index.html"
+fi
 
 (cd "$work" && claude -p "$prompt" \
   --model "${MODEL:-claude-opus-5-5}" \
   --setting-sources project --strict-mcp-config --no-session-persistence \
-  --permission-mode acceptEdits --allowedTools "Read,Write,Edit,Glob,Grep,Skill" \
+  --permission-mode acceptEdits --allowedTools "Read,Write,Edit,Glob,Grep,Skill,Bash(npx -y playwright screenshot:*)" \
   --output-format stream-json --verbose) > "${LOG:-/dev/null}"
 
 # An input the run left untouched is not output.
-[[ -n $input ]] && cmp -s "$input" "$work/index.html" && rm "$work/index.html"
+[[ -f $input ]] && cmp -s "$input" "$work/index.html" && rm "$work/index.html"
 mkdir -p "$out"
 cp -R "$work"/* "$out"/

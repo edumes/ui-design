@@ -4,7 +4,7 @@ Read this reference when starting a new feature or screen from scratch, scoping 
 
 ## Feature-First Process
 
-### PROC-01: Start with a Core Feature, Not the App Shell `[RUI-C01-01]`
+### Start with a Core Feature, Not the App Shell
 
 - **Trigger:** Initiating design or prototyping for a new application, module, or user flow.
 - **Rule (IF → THEN):**
@@ -17,7 +17,7 @@ Read this reference when starting a new feature or screen from scratch, scoping 
   - *Good:* Standalone flight-search card (`Leaving from`, `Going to`, `Depart`, `Return`, `Search Flights`) evolved incrementally with trip type, passenger count, and reviews—still without premature navbar chrome.
 - **Audit check:** Does the first designed screen deliver a concrete executable feature without depending on upfront app-shell decisions? (`Yes`/`No`)
 
-### PROC-02: Defer Low-Level Polish, Design in Grayscale, and Discard Wireframes `[RUI-C01-02, RUI-C01-08]`
+### Defer Low-Level Polish, Design in Grayscale, and Discard Wireframes
 
 - **Trigger:** Drafting early concepts, low-fidelity wireframes, or initial higher-fidelity layouts for a new feature.
 - **Rule (IF → THEN):**
@@ -31,7 +31,7 @@ Read this reference when starting a new feature or screen from scratch, scoping 
   - *Good:* Validating storage-plan cards, billing toggle, selected state, and CTA in neutral greys first, then mapping active accents to indigo without touching spacing.
 - **Audit check:** Did the layout prove clear hierarchy in grayscale before adding color, and were static wireframes discarded once decisions were reached? (`Yes`/`No`)
 
-### PROC-03: Work in Short Feature Cycles and Defer Nice-to-Haves `[RUI-C01-03, RUI-C01-06]`
+### Work in Short Feature Cycles and Defer Nice-to-Haves
 
 - **Trigger:** Planning design scope before coding or scoping sub-features on a new screen.
 - **Rule (IF → THEN):**
@@ -46,7 +46,7 @@ Read this reference when starting a new feature or screen from scratch, scoping 
 
 ## Personality and Visual Systems
 
-### PROC-04: Align Visual Personality via Font, Color, Corner Radius, and Language `[RUI-C01-07]`
+### Align Visual Personality via Font, Color, Corner Radius, and Language
 
 - **Trigger:** Defining the base aesthetic tone of a product or auditing visual/verbal consistency across screens.
 - **Rule (IF → THEN):**
@@ -62,7 +62,7 @@ Read this reference when starting a new feature or screen from scratch, scoping 
   - *Good:* Formal: square corners + `"Thank you Mr. Benson. To confirm your identity, please provide a phone number..."` OR Casual: large-radius corners + `"Sweet, thanks Steve! Just to make sure this is really you..."`.
 - **Audit check:** Do font, color, `border-radius`, and interface language consistently express one product personality? (`Yes`/`No`)
 
-### PROC-05: Limit Choices and Systematize Recurring Visual Properties `[RUI-C01-04, RUI-C01-05]`
+### Limit Choices and Systematize Recurring Visual Properties
 
 - **Trigger:** Selecting any color, font size, icon size, spacing, border, shadow, or opacity value during build or review.
 - **Rule (IF → THEN):**
@@ -73,7 +73,7 @@ Read this reference when starting a new feature or screen from scratch, scoping 
 - **When NOT to apply / Trade-off:** You do not need all 12 systems defined before writing line 1 of code; introduce scales progressively as recurring decisions arise, trading small upfront setup for permanent relief from decision fatigue.
 - **Audit check:** Are all visual tokens selected from pre-defined discrete scales rather than unbounded pickers or arbitrary increments? (`Yes`/`No`)
 
-## Quick-Reference: The 12 Properties to Systematize `[RUI-C01-05]`
+## Quick-Reference: The 12 Properties to Systematize
 
 | Category | Properties to Constrain | Starter Discrete Example |
 | :--- | :--- | :--- |
@@ -82,7 +82,7 @@ Read this reference when starting a new feature or screen from scratch, scoping 
 | **Layout & Spacing** | `margin`, `padding`, `width`, `height` | Non-linear steps anchored on `16px`, adjacent values `~25%`+ apart |
 | **Shape & Borders** | `border-radius`, `border-width` | One consistent radius personality; a small fixed set of border widths |
 
-## Quick-Reference: Personality Mapping `[RUI-C01-07]`
+## Quick-Reference: Personality Mapping
 
 | Factor | Choice → Feel |
 | :--- | :--- |
@@ -91,7 +91,7 @@ Read this reference when starting a new feature or screen from scratch, scoping 
 | **Corner radius** | None → serious/formal · Small → neutral · Large → playful |
 | **Language** | Less personal → official/professional · Casual → friendly |
 
-## Quick-Reference: Feature-First Cycle Protocol `[RUI-C01-01, RUI-C01-03, RUI-C01-08]`
+## Quick-Reference: Feature-First Cycle Protocol
 
 1. **Pick 1 core feature** → list only mandatory inputs and primary action.
 2. **Draft low-fidelity layout** → defer fonts, icons, shadows, and app shell.
