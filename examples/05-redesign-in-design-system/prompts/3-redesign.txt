@@ -1,0 +1,1 @@
+orders.html is the sales orders list of our app. Redesign it so it is easier to scan and use. Keep the same data and features, and overwrite orders.html.

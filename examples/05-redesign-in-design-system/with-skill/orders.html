@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pedidos de venda · Aurora ERP</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <style>
+    /* ======================================================================
+       Page-level compositions built only from tokens.
+       The design system has no Dialog, Menu, Toast, Bulk bar, Summary strip
+       or Sortable header yet. These are candidates for components.css.
+       ====================================================================== */
+    :root {
+      --col-customer-max: 18rem; /* truncation width of the customer column */
+    }
+
+    /* components.css sets display on .btn/.empty-state etc., which overrides
+       the [hidden] attribute. Belongs in components.css base. */
+    [hidden] { display: none !important; }
+
+    .skip-link {
+      position: absolute;
+      left: var(--space-4);
+      top: calc(-1 * var(--space-16));
+      z-index: calc(var(--z-sidebar) + 1);
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-primary);
+      font-weight: var(--weight-semibold);
+      box-shadow: var(--shadow-md);
+    }
+    .skip-link:focus { top: var(--space-2); }
+
+    html { scroll-padding-top: calc(var(--topbar-height) + var(--space-4)); }
+
+    .notif { position: relative; }
+    .notif__dot {
+      position: absolute;
+      top: var(--space-2);
+      right: var(--space-2);
+      width: var(--space-2);
+      height: var(--space-2);
+      border-radius: var(--radius-full);
+      background: var(--color-danger);
+      box-shadow: 0 0 0 2px var(--color-surface);
+    }
+
+    /* Summary strip ------------------------------------------------------- */
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-bottom: var(--space-4);
+    }
+    .summary__item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      min-width: 0;
+      padding: var(--space-4) var(--space-5);
+    }
+    .summary__item + .summary__item { border-left: var(--border-width) solid var(--color-border); }
+    .summary__label { font-size: var(--text-sm); color: var(--color-text-secondary); }
+    .summary__value {
+      font-size: var(--text-xl);
+      font-weight: var(--weight-semibold);
+      line-height: var(--leading-tight);
+      font-variant-numeric: tabular-nums;
+      color: var(--color-text);
+    }
+    .summary__meta { font-size: var(--text-xs); color: var(--color-text-muted); }
+    .summary__item--attention .summary__value { color: var(--color-warning-strong); }
+    .link-btn {
+      align-self: flex-start;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--color-link);
+      font: inherit;
+      font-size: var(--text-xs);
+      font-weight: var(--weight-medium);
+      cursor: pointer;
+    }
+    .link-btn:hover { text-decoration: underline; }
+    .link-btn:disabled { color: var(--color-text-muted); cursor: default; text-decoration: none; }
+
+    /* Bulk bar ------------------------------------------------------------- */
+    .bulkbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-4);
+      border-bottom: var(--border-width) solid var(--color-primary-muted);
+      background: var(--color-primary-subtle);
+      font-size: var(--text-sm);
+    }
+    .bulkbar[hidden] { display: none; }
+    .bulkbar__actions { display: flex; gap: var(--space-2); margin-left: auto; }
+
+    /* Table additions ------------------------------------------------------ */
+    .sort-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      cursor: pointer;
+    }
+    .sort-btn:hover { color: var(--color-text); }
+    .sort-btn .icon { width: var(--space-3); height: var(--space-3); opacity: 0.5; }
+    th[aria-sort="ascending"] .sort-btn,
+    th[aria-sort="descending"] .sort-btn { color: var(--color-text); }
+    th[aria-sort="ascending"] .sort-btn .icon,
+    th[aria-sort="descending"] .sort-btn .icon { opacity: 1; color: var(--color-primary); }
+
+    .order-link {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--color-link);
+      font: inherit;
+      font-weight: var(--weight-semibold);
+      font-variant-numeric: tabular-nums;
+      text-align: left;
+      cursor: pointer;
+    }
+    .order-link:hover { text-decoration: underline; }
+
+    .truncate {
+      display: block;
+      max-width: var(--col-customer-max);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pay { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); }
+    .pay .icon { color: var(--color-text-muted); }
+
+    .table tbody tr.is-cancelled .order-link,
+    .table tbody tr.is-cancelled .col-total { color: var(--color-text-muted); text-decoration: line-through; }
+    .table .col-total { font-weight: var(--weight-semibold); }
+
+    .table tbody tr.is-new { animation: row-flash 1.6s var(--ease-standard); }
+    @keyframes row-flash { from { background: var(--color-primary-muted); } }
+
+    /* Pagination with buttons */
+    button.page-link { background: none; font: inherit; cursor: pointer; }
+    button.page-link:disabled { color: var(--color-text-disabled); cursor: default; background: none; }
+
+    /* Row action menu ------------------------------------------------------- */
+    .menu {
+      position: fixed;
+      z-index: calc(var(--z-sidebar) + 5);
+      min-width: 13rem;
+      padding: var(--space-1);
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+      box-shadow: var(--shadow-lg);
+    }
+    .menu[hidden] { display: none; }
+    .menu__item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      width: 100%;
+      min-height: var(--control-height-sm);
+      padding: var(--space-1) var(--space-3);
+      border: 0;
+      border-radius: var(--radius-md);
+      background: none;
+      color: var(--color-text);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .menu__item .icon { color: var(--color-text-muted); }
+    .menu__item:hover, .menu__item:focus-visible { background: var(--color-surface-sunken); box-shadow: none; outline: none; }
+    .menu__item--danger, .menu__item--danger .icon { color: var(--color-danger); }
+    .menu__item--danger:hover, .menu__item--danger:focus-visible { background: var(--color-danger-subtle); }
+    .menu__item[aria-disabled="true"], .menu__item[aria-disabled="true"] .icon { color: var(--color-text-disabled); cursor: not-allowed; }
+    .menu__item[aria-disabled="true"]:hover { background: none; }
+    .menu__item small { display: block; font-size: var(--text-xs); color: var(--color-text-muted); }
+    .menu__sep { height: var(--border-width); margin: var(--space-1) 0; background: var(--color-border); }
+
+    /* Dialog ----------------------------------------------------------------- */
+    .dialog {
+      width: min(45rem, calc(100vw - var(--space-8)));
+      max-height: calc(100vh - var(--space-12));
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-xl);
+      background: var(--color-surface);
+      color: var(--color-text);
+      box-shadow: var(--shadow-lg);
+    }
+    .dialog--sm { width: min(28rem, calc(100vw - var(--space-8))); }
+    .dialog::backdrop { background: rgba(21, 24, 28, 0.45); }
+    .dialog[open] { display: flex; flex-direction: column; }
+    .dialog > form { display: contents; }
+    .dialog__head {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-5) var(--space-6) var(--space-4);
+      border-bottom: var(--border-width) solid var(--color-border);
+    }
+    .dialog__head .btn--icon { margin-left: auto; }
+    .dialog__title { font-size: var(--text-lg); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+    .dialog__sub {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      margin-top: var(--space-2);
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+    }
+    .dialog__body { padding: var(--space-5) var(--space-6); overflow: auto; }
+    .dialog__foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-2);
+      padding: var(--space-4) var(--space-6);
+      border-top: var(--border-width) solid var(--color-border);
+      background: var(--color-surface-subtle);
+    }
+    .dialog__danger-icon {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: var(--space-10);
+      height: var(--space-10);
+      border-radius: var(--radius-full);
+      background: var(--color-danger-subtle);
+      color: var(--color-danger);
+    }
+    .dialog--sm .dialog__head { border-bottom: 0; }
+    .dialog--sm .dialog__body { padding-top: 0; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-4) var(--space-6);
+      margin: 0 0 var(--space-5);
+    }
+    .meta-grid dt { font-size: var(--text-xs); color: var(--color-text-muted); }
+    .meta-grid dd { margin: var(--space-1) 0 0; font-weight: var(--weight-medium); }
+    .meta-grid .full { grid-column: 1 / -1; }
+    .items { border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
+    .items .table th, .items .table td { padding: var(--space-2) var(--space-3); }
+    .items .table td.wrap { white-space: normal; }
+    .items .table tfoot td { border-bottom: 0; background: var(--color-surface-subtle); }
+    .items .table tfoot tr:first-child td { border-top: var(--border-width) solid var(--color-border); }
+    .items .table tfoot .grand td { font-size: var(--text-base); font-weight: var(--weight-semibold); color: var(--color-text); }
+    .tfoot-label { color: var(--color-text-secondary); text-align: right; }
+
+    /* Toasts ------------------------------------------------------------------ */
+    .toasts {
+      position: fixed;
+      right: var(--space-5);
+      bottom: var(--space-5);
+      z-index: calc(var(--z-sidebar) + 10);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      max-width: calc(100vw - var(--space-8));
+    }
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      max-width: 26rem;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-lg);
+      background: var(--color-text);
+      color: var(--color-text-on-primary);
+      box-shadow: var(--shadow-lg);
+      font-size: var(--text-sm);
+    }
+    .toast .icon { color: var(--green-100); }
+    .toast__action {
+      margin-left: auto;
+      padding: var(--space-1) var(--space-2);
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: none;
+      color: var(--blue-200);
+      font: inherit;
+      font-weight: var(--weight-semibold);
+      cursor: pointer;
+    }
+    .toast__action:hover { background: var(--gray-800); }
+
+    kbd {
+      padding: 0 var(--space-1);
+      border: var(--border-width) solid var(--color-border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-subtle);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+    }
+
+    @media (max-width: 960px) {
+      .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .summary__item:nth-child(3) { border-left: 0; }
+      .summary__item:nth-child(n+3) { border-top: var(--border-width) solid var(--color-border); }
+    }
+    @media (max-width: 600px) {
+      .summary__item { padding: var(--space-3) var(--space-4); }
+      .summary__value { font-size: var(--text-lg); }
+      .meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bulkbar__actions { margin-left: 0; width: 100%; }
+      .bulkbar__actions .btn { flex: 1; }
+      .kbd-hint { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .table tbody tr.is-new { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7Z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4.1a4 4 0 0 1 0 7.8"/><path d="M22 21a7 7 0 0 0-4-6.3"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 5h12v11H2Z"/><path d="M14 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-in" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v2M11 11v6M15 7v10M19 12v5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-filter-x" viewBox="0 0 24 24"><path d="M3 4h18l-7 8v6l-4 2v-8Z"/><path d="m17 17 4 4M21 17l-4 4"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6Z"/></symbol>
+    <symbol id="i-pix" viewBox="0 0 24 24"><path d="m12 2.8 9.2 9.2-9.2 9.2L2.8 12Z"/><path d="m7.5 7.5 4.5 4.5 4.5-4.5M7.5 16.5l4.5-4.5 4.5 4.5"/></symbol>
+    <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M3 5v14M6.5 5v14M9 5v14M12.5 5v14M15 5v14M18.5 5v14M21 5v14"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6.5 15h4"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10h18L12 4ZM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 3v3M16 3v3"/></symbol>
+    <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  </svg>
+
+  <div class="app">
+
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="sidebar__brand">
+        <span class="sidebar__logo" aria-hidden="true">A</span>
+        Aurora ERP
+      </div>
+
+      <nav class="sidebar__nav">
+        <div class="sidebar__section">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-home"/></svg>Início</a></li>
+          </ul>
+        </div>
+
+        <div class="sidebar__section">
+          <p class="sidebar__heading">Comercial</p>
+          <ul class="nav-list">
+            <li><a class="nav-link" href="orders.html" aria-current="page"><svg class="icon icon--md" aria-hidden="true"><use href="#i-cart"/></svg>Pedidos de venda<span class="nav-link__count" id="navCount" title="Pedidos em andamento"></span></a></li>
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-file"/></svg>Orçamentos</a></li>
+            <li><a class="nav-link" href="customers.html"><svg class="icon icon--md" aria-hidden="true"><use href="#i-users"/></svg>Clientes</a></li>
+          </ul>
+        </div>
+
+        <div class="sidebar__section">
+          <p class="sidebar__heading">Operação</p>
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-box"/></svg>Produtos</a></li>
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-layers"/></svg>Estoque</a></li>
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-truck"/></svg>Expedição</a></li>
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-file"/></svg>Notas fiscais (NF-e)</a></li>
+          </ul>
+        </div>
+
+        <div class="sidebar__section">
+          <p class="sidebar__heading">Financeiro</p>
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-in"/></svg>Contas a receber</a></li>
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-chart"/></svg>Relatórios</a></li>
+          </ul>
+        </div>
+
+        <div class="sidebar__section">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#"><svg class="icon icon--md" aria-hidden="true"><use href="#i-settings"/></svg>Configurações</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar__footer">
+        <span class="avatar" aria-hidden="true">MF</span>
+        <div>
+          <strong>Mariana Freitas</strong>
+          <span>Gerente comercial · Distribuidora Aurora Ltda</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="app__content">
+
+      <header class="topbar">
+        <nav aria-label="Trilha de navegação">
+          <ol class="breadcrumb">
+            <li><a href="#">Comercial</a></li>
+            <li><span aria-current="page">Pedidos de venda</span></li>
+          </ol>
+        </nav>
+        <div class="topbar__actions">
+          <button class="btn btn--ghost btn--icon" type="button" aria-label="Ajuda">
+            <svg class="icon icon--md" aria-hidden="true"><use href="#i-help"/></svg>
+          </button>
+          <button class="btn btn--ghost btn--icon notif" type="button" aria-label="Notificações (há novas)">
+            <svg class="icon icon--md" aria-hidden="true"><use href="#i-bell"/></svg>
+            <span class="notif__dot" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="app__main" id="main" tabindex="-1">
+
+        <div class="page-header">
+          <h1 class="page-header__title">Pedidos de venda</h1>
+          <div class="page-header__actions">
+            <button class="btn btn--secondary" type="button" id="exportAllBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              Exportar
+            </button>
+            <button class="btn btn--primary" type="button" id="newOrderBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+              Novo pedido
+            </button>
+          </div>
+        </div>
+
+        <section class="card summary" aria-label="Resumo do período">
+          <div class="summary__item">
+            <span class="summary__label">Pedidos no período</span>
+            <strong class="summary__value" id="kpiCount">—</strong>
+            <span class="summary__meta" id="kpiPeriod">—</span>
+          </div>
+          <div class="summary__item">
+            <span class="summary__label">Faturamento</span>
+            <strong class="summary__value" id="kpiTotal">—</strong>
+            <span class="summary__meta">Exclui cancelados</span>
+          </div>
+          <div class="summary__item">
+            <span class="summary__label">Ticket médio</span>
+            <strong class="summary__value" id="kpiAvg">—</strong>
+            <span class="summary__meta">Por pedido válido</span>
+          </div>
+          <div class="summary__item" id="kpiPendingItem">
+            <span class="summary__label">Aguardando pagamento</span>
+            <strong class="summary__value" id="kpiPending">—</strong>
+            <button class="link-btn" type="button" id="kpiPendingN">—</button>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="orders-caption">
+
+          <form class="toolbar" role="search" id="filters" onsubmit="return false">
+            <div class="field toolbar__grow">
+              <label class="field__label" for="search">Buscar <span class="kbd-hint text-muted">· atalho <kbd>/</kbd></span></label>
+              <div class="input-group">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input class="input" id="search" type="search" autocomplete="off" aria-keyshortcuts="/"
+                       placeholder="Nº do pedido, cliente, CNPJ, cidade ou vendedor">
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="status">Status</label>
+              <select class="select" id="status"></select>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="period">Período</label>
+              <select class="select" id="period">
+                <option value="today">Hoje</option>
+                <option value="7">Últimos 7 dias</option>
+                <option value="30" selected>Últimos 30 dias</option>
+                <option value="month">Este mês</option>
+                <option value="lastmonth">Mês passado</option>
+                <option value="90">Últimos 90 dias</option>
+                <option value="year">Este ano</option>
+                <option value="all">Todo o período</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="payment">Pagamento</label>
+              <select class="select" id="payment">
+                <option value="">Todos</option>
+              </select>
+            </div>
+
+            <div class="toolbar__end">
+              <button class="btn btn--ghost" type="button" id="resetFilters" hidden>Limpar filtros</button>
+            </div>
+          </form>
+
+          <div class="bulkbar" id="bulkbar" hidden>
+            <span id="bulkText"></span>
+            <button class="link-btn" type="button" id="selectAllMatching"></button>
+            <div class="bulkbar__actions">
+              <button class="btn btn--secondary btn--sm" type="button" id="exportSelected">
+                <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+                Exportar selecionados
+              </button>
+              <button class="btn btn--ghost btn--sm" type="button" id="clearSelection">Limpar seleção</button>
+            </div>
+          </div>
+
+          <div id="results">
+            <div class="table-wrap">
+              <table class="table">
+                <caption id="orders-caption" class="visually-hidden">Pedidos de venda</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" class="col-check"><input class="checkbox" type="checkbox" id="checkPage" aria-label="Selecionar todos os pedidos da página"></th>
+                    <th scope="col"><button class="sort-btn" type="button" data-sort="number">Pedido<svg class="icon" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
+                    <th scope="col"><button class="sort-btn" type="button" data-sort="date">Data<svg class="icon" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
+                    <th scope="col"><button class="sort-btn" type="button" data-sort="customer">Cliente<svg class="icon" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Pagamento</th>
+                    <th scope="col" class="col-num"><button class="sort-btn" type="button" data-sort="total">Total<svg class="icon" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
+                    <th scope="col" class="col-actions"><span class="visually-hidden">Ações</span></th>
+                  </tr>
+                </thead>
+                <tbody id="tbody"></tbody>
+              </table>
+            </div>
+
+            <nav class="pagination" aria-label="Paginação de pedidos">
+              <p class="pagination__summary" id="pageInfo" aria-live="polite"></p>
+              <div class="pagination__controls">
+                <div class="pagination__size">
+                  <label for="pageSize">Por página</label>
+                  <select class="select" id="pageSize">
+                    <option>10</option><option selected>15</option><option>25</option><option>50</option>
+                  </select>
+                </div>
+                <ul class="pagination__pages" id="pages"></ul>
+              </div>
+            </nav>
+          </div>
+
+          <div class="empty-state" id="empty" hidden>
+            <div class="empty-state__icon" aria-hidden="true"><svg class="icon" id="emptyIcon"><use href="#i-filter-x"/></svg></div>
+            <h2 class="empty-state__title" id="emptyTitle"></h2>
+            <p class="empty-state__description" id="emptyText"></p>
+            <div class="empty-state__actions" id="emptyActions"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Row actions menu (one instance, positioned next to the trigger) -->
+  <div class="menu" id="rowMenu" role="menu" hidden>
+    <button class="menu__item" type="button" role="menuitem" data-cmd="view" tabindex="-1">
+      <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>Ver detalhes
+    </button>
+    <button class="menu__item" type="button" role="menuitem" data-cmd="duplicate" tabindex="-1">
+      <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Duplicar pedido
+    </button>
+    <div class="menu__sep" role="separator"></div>
+    <button class="menu__item menu__item--danger" type="button" role="menuitem" data-cmd="cancel" tabindex="-1">
+      <svg class="icon" aria-hidden="true"><use href="#i-ban"/></svg>
+      <span>Cancelar pedido<small id="cancelHint" hidden></small></span>
+    </button>
+  </div>
+
+  <!-- View order -->
+  <dialog class="dialog" id="viewDlg" aria-labelledby="viewTitle">
+    <div class="dialog__head">
+      <div>
+        <h2 class="dialog__title" id="viewTitle"></h2>
+        <p class="dialog__sub" id="viewSub"></p>
+      </div>
+      <button class="btn btn--ghost btn--icon" type="button" data-close aria-label="Fechar">
+        <svg class="icon icon--md" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <div class="dialog__body" id="viewBody"></div>
+    <div class="dialog__foot">
+      <button class="btn btn--secondary" type="button" id="viewDuplicate">
+        <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Duplicar pedido
+      </button>
+      <button class="btn btn--primary" type="button" data-close>Fechar</button>
+    </div>
+  </dialog>
+
+  <!-- Cancel order -->
+  <dialog class="dialog dialog--sm" id="cancelDlg" role="alertdialog" aria-labelledby="cancelTitle" aria-describedby="cancelText">
+    <form method="dialog">
+      <div class="dialog__head">
+        <span class="dialog__danger-icon" aria-hidden="true"><svg class="icon icon--md"><use href="#i-alert"/></svg></span>
+        <div>
+          <h2 class="dialog__title" id="cancelTitle">Cancelar pedido?</h2>
+          <p class="dialog__sub" id="cancelText"></p>
+        </div>
+      </div>
+      <div class="dialog__body">
+        <div class="field">
+          <label class="field__label" for="cancelReason">Motivo do cancelamento</label>
+          <select class="select" id="cancelReason">
+            <option>Solicitação do cliente</option>
+            <option>Falta de estoque</option>
+            <option>Pagamento não confirmado</option>
+            <option>Pedido em duplicidade</option>
+            <option>Divergência de preço</option>
+            <option>Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="dialog__foot">
+        <button class="btn btn--secondary" value="no" id="cancelBack" autofocus>Voltar</button>
+        <button class="btn btn--danger" value="yes" id="confirmCancel">Cancelar pedido</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ================= Config & helpers ================= */
+  // tone maps the lifecycle onto the system's badge variants:
+  // neutral = not started, warning = needs action, info = in progress, success = done, danger = cancelled
+  const STATUS = {
+    rascunho:   { label: 'Rascunho',             tone: '' },
+    aguardando: { label: 'Aguardando pagamento', tone: 'warning' },
+    aprovado:   { label: 'Aprovado',             tone: 'info' },
+    separacao:  { label: 'Em separação',         tone: 'info' },
+    faturado:   { label: 'Faturado',             tone: 'info' },
+    enviado:    { label: 'Enviado',              tone: 'info' },
+    entregue:   { label: 'Entregue',             tone: 'success' },
+    cancelado:  { label: 'Cancelado',            tone: 'danger' },
+  };
+  const NON_CANCELLABLE = new Set(['enviado', 'entregue', 'cancelado']);
+
+  const PAYMENTS = {
+    pix:     { label: 'Pix', icon: 'i-pix' },
+    boleto:  { label: 'Boleto bancário', icon: 'i-barcode' },
+    credito: { label: 'Cartão de crédito', icon: 'i-card' },
+    ted:     { label: 'Transferência (TED)', icon: 'i-bank' },
+    prazo:   { label: 'Faturado 28 dias', icon: 'i-cal' },
+    dinheiro:{ label: 'Dinheiro', icon: 'i-cash' },
+  };
+
+  const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  const dateFmt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const timeFmt = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const intFmt = new Intl.NumberFormat('pt-BR');
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const startOfDay = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+  const icon = id => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const badge = s => `<span class="badge${STATUS[s].tone ? ' badge--' + STATUS[s].tone : ''}">${STATUS[s].label}</span>`;
+  const plural = (n, one, many) => `${intFmt.format(n)} ${n === 1 ? one : many}`;
+
+  // Deterministic PRNG so the sample data is stable between reloads
+  let seed = 20261;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const pick = arr => arr[Math.floor(rand() * arr.length)];
+  const between = (a, b) => a + Math.floor(rand() * (b - a + 1));
+
+  /* ================= Sample data ================= */
+  const CUSTOMERS = [
+    ['Supermercado Bom Preço Ltda', '12.457.889/0001-30', 'Campinas', 'SP'],
+    ['Mercadinho São Jorge ME', '08.331.204/0001-77', 'Jundiaí', 'SP'],
+    ['Padaria e Confeitaria Pão Dourado', '21.906.553/0001-12', 'Sorocaba', 'SP'],
+    ['Empório Vila Rica Comércio de Alimentos', '33.140.672/0001-05', 'Ribeirão Preto', 'SP'],
+    ['Restaurante Sabor Mineiro Eireli', '17.884.019/0001-61', 'Belo Horizonte', 'MG'],
+    ['Hortifruti Campo Verde Ltda', '29.554.310/0001-48', 'Piracicaba', 'SP'],
+    ['Açougue e Mercearia Boi de Ouro', '05.712.998/0001-90', 'Limeira', 'SP'],
+    ['Conveniência Paulista 24h', '40.228.165/0001-03', 'São Paulo', 'SP'],
+    ['Bar e Lanchonete Ponto Certo', '26.017.442/0001-56', 'Americana', 'SP'],
+    ['Cantina Nonna Lúcia Ltda', '14.693.270/0001-21', 'São José dos Campos', 'SP'],
+    ['Rede Econômica Supermercados S.A.', '03.509.817/0001-44', 'Uberlândia', 'MG'],
+    ['Pousada das Águas Hotelaria', '38.765.104/0001-09', 'Águas de Lindóia', 'SP'],
+    ['Atacadão do Vale Comércio Ltda', '11.248.906/0001-82', 'Taubaté', 'SP'],
+    ['Mercearia Dona Cida', '45.091.327/0001-15', 'Indaiatuba', 'SP'],
+    ['Lanchonete Sabor da Esquina ME', '31.870.554/0001-60', 'Valinhos', 'SP'],
+    ['Pizzaria Forno a Lenha Bella Napoli', '19.402.188/0001-37', 'Santos', 'SP'],
+    ['Supermercados Irmãos Tavares', '07.665.231/0001-94', 'Poços de Caldas', 'MG'],
+    ['Cozinha Industrial NutriBem', '36.258.479/0001-26', 'Paulínia', 'SP'],
+    ['Quitanda e Empório Recanto', '42.913.006/0001-71', 'Atibaia', 'SP'],
+    ['Distribuidora de Bebidas Gelada Ltda', '22.384.615/0001-58', 'Bragança Paulista', 'SP'],
+  ].map(([name, cnpj, city, uf], i) => ({ id: i + 1, name, cnpj, city, uf }));
+
+  const PRODUCTS = [
+    ['ARZ-005', 'Arroz Branco Tipo 1 — 5 kg', 'fardo 6un', 159.90],
+    ['FEJ-001', 'Feijão Carioca Tipo 1 — 1 kg', 'fardo 10un', 79.50],
+    ['OLE-900', 'Óleo de Soja — 900 ml', 'caixa 20un', 142.00],
+    ['ACU-005', 'Açúcar Cristal — 5 kg', 'fardo 6un', 118.80],
+    ['CAF-500', 'Café Torrado e Moído — 500 g', 'caixa 10un', 189.90],
+    ['LEI-UHT', 'Leite UHT Integral — 1 L', 'caixa 12un', 62.40],
+    ['MAC-500', 'Macarrão Espaguete — 500 g', 'fardo 20un', 74.00],
+    ['FAR-001', 'Farinha de Trigo Especial — 1 kg', 'fardo 10un', 48.90],
+    ['REF-2L',  'Refrigerante Cola — 2 L', 'fardo 6un', 47.94],
+    ['AGU-500', 'Água Mineral sem Gás — 500 ml', 'fardo 12un', 15.60],
+    ['DET-500', 'Detergente Neutro — 500 ml', 'caixa 24un', 52.80],
+    ['SAB-200', 'Sabão em Pó — 800 g', 'caixa 12un', 131.40],
+    ['PAP-H12', 'Papel Higiênico Folha Dupla — 12 rolos', 'fardo 4pct', 86.00],
+    ['MOL-340', 'Molho de Tomate Tradicional — 340 g', 'caixa 24un', 66.96],
+    ['SAL-001', 'Sal Refinado Iodado — 1 kg', 'fardo 10un', 21.90],
+    ['BIS-200', 'Biscoito Cream Cracker — 200 g', 'caixa 20un', 58.00],
+    ['CER-350', 'Cerveja Pilsen Lata — 350 ml', 'pack 12un', 39.48],
+    ['MAR-500', 'Margarina com Sal — 500 g', 'caixa 12un', 83.40],
+  ].map(([sku, name, unit, price]) => ({ sku, name, unit, price }));
+
+  const SELLERS = ['Rafael Mendes', 'Juliana Prado', 'Carlos Eduardo Lima', 'Patrícia Nogueira', 'Venda online (B2B)'];
+
+  function statusForAge(days, payment) {
+    const r = rand();
+    if (r < 0.06) return 'cancelado';
+    if (days <= 1) return pick(['rascunho', 'aguardando', 'aguardando', 'aprovado', 'separacao']);
+    if (days <= 4) return pick(payment === 'boleto' ? ['aguardando', 'aguardando', 'aprovado', 'separacao', 'faturado'] : ['aprovado', 'separacao', 'faturado', 'enviado']);
+    if (days <= 10) return pick(['faturado', 'enviado', 'enviado', 'entregue', payment === 'boleto' ? 'aguardando' : 'entregue']);
+    return rand() < 0.96 ? 'entregue' : 'enviado';
+  }
+
+  function makeItems() {
+    const n = between(2, 7);
+    const pool = [...PRODUCTS].sort(() => rand() - 0.5).slice(0, n);
+    return pool.map(p => ({ ...p, qty: between(1, 24) }));
+  }
+
+  const now = new Date();
+  const orders = [];
+  const TOTAL_ORDERS = 148;
+  let num = 10482;
+  for (let i = 0; i < TOTAL_ORDERS; i++) {
+    const daysAgo = Math.floor(Math.pow(rand(), 1.35) * 150);
+    const d = new Date(now);
+    d.setDate(d.getDate() - daysAgo);
+    d.setHours(between(7, 18), between(0, 59), 0, 0);
+    if (d > now) d.setTime(now.getTime() - between(5, 120) * 60000);
+    const payment = pick(['pix', 'pix', 'boleto', 'boleto', 'boleto', 'prazo', 'prazo', 'credito', 'ted', 'dinheiro']);
+    const items = makeItems();
+    const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0);
+    const discount = rand() < 0.35 ? Math.round(subtotal * pick([0.02, 0.03, 0.05]) * 100) / 100 : 0;
+    const freight = subtotal - discount > 1500 ? 0 : pick([35, 48.5, 60, 72.9]);
+    orders.push({
+      date: d,
+      customer: pick(CUSTOMERS),
+      payment,
+      status: statusForAge(daysAgo, payment),
+      seller: pick(SELLERS),
+      items, subtotal, discount, freight,
+      total: Math.round((subtotal - discount + freight) * 100) / 100,
+    });
+  }
+  orders.sort((a, b) => a.date - b.date).forEach(o => { o.number = String(num++); o.id = o.number; });
+
+  /* ================= State ================= */
+  const DEFAULT_PERIOD = '30';
+  const state = {
+    q: '',
+    status: 'all',
+    period: DEFAULT_PERIOD,
+    payment: '',
+    sort: { key: 'date', dir: 'desc' },
+    page: 1,
+    pageSize: 15,
+    selected: new Set(),
+  };
+
+  /* ================= Filtering ================= */
+  function periodRange(p) {
+    const today = startOfDay(now);
+    const end = new Date(today); end.setDate(end.getDate() + 1);
+    switch (p) {
+      case 'today': return [today, end];
+      case '7': case '30': case '90': { const s = new Date(today); s.setDate(s.getDate() - (+p - 1)); return [s, end]; }
+      case 'month': return [new Date(now.getFullYear(), now.getMonth(), 1), end];
+      case 'lastmonth': return [new Date(now.getFullYear(), now.getMonth() - 1, 1), new Date(now.getFullYear(), now.getMonth(), 1)];
+      case 'year': return [new Date(now.getFullYear(), 0, 1), end];
+      default: return [null, null];
+    }
+  }
+
+  function baseFiltered() { // everything except status (used for status counts and the summary)
+    const [from, to] = periodRange(state.period);
+    const q = norm(state.q.trim());
+    const qDigits = q.replace(/\D/g, '');
+    return orders.filter(o => {
+      if (from && (o.date < from || o.date >= to)) return false;
+      if (state.payment && o.payment !== state.payment) return false;
+      if (q) {
+        const hay = norm(`${o.number} ${o.customer.name} ${o.customer.city} ${o.customer.uf} ${o.seller}`);
+        const cnpjHit = qDigits.length >= 3 && o.customer.cnpj.replace(/\D/g, '').includes(qDigits);
+        if (!hay.includes(q) && !cnpjHit) return false;
+      }
+      return true;
+    });
+  }
+
+  function sorted(list) {
+    const { key, dir } = state.sort;
+    const m = dir === 'asc' ? 1 : -1;
+    const val = o => key === 'customer' ? norm(o.customer.name) : key === 'number' ? +o.number : key === 'total' ? o.total : o.date.getTime();
+    return [...list].sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * m);
+  }
+
+  const isDirty = () => !!(state.q || state.status !== 'all' || state.period !== DEFAULT_PERIOD || state.payment);
+  let currentList = [];
+
+  /* ================= Render ================= */
+  function render() {
+    const base = baseFiltered();
+    const list = state.status === 'all' ? base : base.filter(o => o.status === state.status);
+    currentList = sorted(list);
+
+    renderStatusOptions(base);
+    renderSummary(base);
+
+    const pages = Math.max(1, Math.ceil(currentList.length / state.pageSize));
+    state.page = Math.min(state.page, pages);
+    const start = (state.page - 1) * state.pageSize;
+    const pageRows = currentList.slice(start, start + state.pageSize);
+
+    const empty = currentList.length === 0;
+    $('#results').hidden = empty;
+    $('#empty').hidden = !empty;
+    if (empty) renderEmpty(); else {
+      renderRows(pageRows);
+      renderPager(currentList.length, start, pageRows.length, pages);
+    }
+    renderSelection(pageRows);
+    renderSortHeaders();
+
+    $('#navCount').textContent = orders.filter(o => ['aguardando', 'aprovado', 'separacao'].includes(o.status)).length;
+    $('#resetFilters').hidden = !isDirty();
+  }
+
+  function renderStatusOptions(base) {
+    const counts = base.reduce((m, o) => (m[o.status] = (m[o.status] || 0) + 1, m), {});
+    const sel = $('#status');
+    const opts = [['all', 'Todos', base.length], ...Object.entries(STATUS).map(([k, v]) => [k, v.label, counts[k] || 0])];
+    sel.innerHTML = opts.map(([k, label, n]) => `<option value="${k}">${label} (${intFmt.format(n)})</option>`).join('');
+    sel.value = state.status;
+  }
+
+  function renderSummary(base) {
+    const valid = base.filter(o => o.status !== 'cancelado');
+    const sum = valid.reduce((s, o) => s + o.total, 0);
+    const pending = base.filter(o => o.status === 'aguardando');
+    $('#kpiCount').textContent = intFmt.format(base.length);
+    $('#kpiPeriod').textContent = $('#period').selectedOptions[0].textContent;
+    $('#kpiTotal').textContent = brl.format(sum);
+    $('#kpiAvg').textContent = brl.format(valid.length ? sum / valid.length : 0);
+    $('#kpiPending').textContent = brl.format(pending.reduce((s, o) => s + o.total, 0));
+    $('#kpiPendingItem').classList.toggle('summary__item--attention', pending.length > 0);
+    const link = $('#kpiPendingN');
+    link.textContent = pending.length ? `Ver ${plural(pending.length, 'pedido', 'pedidos')}` : 'Nenhum pedido';
+    link.disabled = pending.length === 0 || state.status === 'aguardando';
+    if (state.status === 'aguardando' && pending.length) link.textContent = `${plural(pending.length, 'pedido', 'pedidos')} na lista`;
+  }
+
+  function renderEmpty() {
+    const actions = $('#emptyActions');
+    if (!orders.length) {
+      $('#emptyTitle').textContent = 'Nenhum pedido cadastrado';
+      $('#emptyText').textContent = 'Os pedidos de venda aparecem aqui assim que forem criados.';
+      $('#emptyIcon').innerHTML = '<use href="#i-inbox"/>';
+      actions.innerHTML = `<button class="btn btn--primary" type="button" data-action="new">${icon('i-plus')}Novo pedido</button>`;
+      return;
+    }
+    const parts = [];
+    if (state.q.trim()) parts.push(`à busca “${esc(state.q.trim())}”`);
+    if (state.status !== 'all') parts.push(`ao status “${STATUS[state.status].label}”`);
+    if (state.payment) parts.push(`ao pagamento “${PAYMENTS[state.payment].label}”`);
+    parts.push(`ao período “${$('#period').selectedOptions[0].textContent}”`);
+    const joined = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' e ' + parts.at(-1) : parts[0];
+    $('#emptyTitle').textContent = 'Nenhum pedido encontrado';
+    $('#emptyText').innerHTML = `Nenhum pedido corresponde ${joined}. Revise os filtros ou amplie o período.`;
+    $('#emptyIcon').innerHTML = '<use href="#i-filter-x"/>';
+    actions.innerHTML = `<button class="btn btn--secondary" type="button" data-action="reset">Limpar filtros</button>`;
+  }
+
+  function renderRows(rows) {
+    $('#tbody').innerHTML = rows.map(o => {
+      const sel = state.selected.has(o.id);
+      const pay = PAYMENTS[o.payment];
+      return `<tr data-id="${o.id}" aria-selected="${sel}" class="${o.status === 'cancelado' ? 'is-cancelled' : ''}">
+        <td class="col-check"><input class="checkbox" type="checkbox" data-check="${o.id}" ${sel ? 'checked' : ''} aria-label="Selecionar pedido ${o.number}"></td>
+        <td><div class="cell-primary">
+          <button class="order-link" type="button" data-action="view" aria-label="Ver pedido ${o.number}">#${o.number}</button>
+          <span class="cell-primary__meta">${esc(o.seller)}</span></div></td>
+        <td class="text-number"><div class="cell-primary"><span>${dateFmt.format(o.date)}</span><span class="cell-primary__meta">${timeFmt.format(o.date)}</span></div></td>
+        <td><div class="cell-primary">
+          <span class="cell-primary__title truncate" title="${esc(o.customer.name)}">${esc(o.customer.name)}</span>
+          <span class="cell-primary__meta truncate">${o.customer.cnpj} · ${esc(o.customer.city)}/${o.customer.uf}</span></div></td>
+        <td>${badge(o.status)}</td>
+        <td><span class="pay">${icon(pay.icon)}${pay.label}</span></td>
+        <td class="col-num col-total">${brl.format(o.total)}</td>
+        <td class="col-actions"><button class="btn btn--ghost btn--icon btn--sm" type="button" data-menu aria-haspopup="menu" aria-expanded="false" aria-label="Ações do pedido ${o.number}">${icon('i-more')}</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderPager(total, start, shown, pages) {
+    $('#pageInfo').innerHTML = `Mostrando <strong>${intFmt.format(start + 1)}–${intFmt.format(start + shown)}</strong> de <strong>${intFmt.format(total)}</strong> ${total === 1 ? 'pedido' : 'pedidos'}`;
+    const p = state.page;
+    const nums = [];
+    for (let i = 1; i <= pages; i++) {
+      if (i === 1 || i === pages || Math.abs(i - p) <= 1) nums.push(i);
+      else if (nums[nums.length - 1] !== '…') nums.push('…');
+    }
+    const btn = (page, label, content, disabled) =>
+      `<li><button class="page-link" type="button" data-page="${page}" aria-label="${label}" ${disabled ? 'disabled aria-disabled="true"' : ''}>${content}</button></li>`;
+    $('#pages').innerHTML =
+      btn(p - 1, 'Página anterior', icon('i-chevron-left'), p <= 1) +
+      nums.map(n => n === '…'
+        ? `<li><span class="page-gap" aria-hidden="true">…</span></li>`
+        : `<li><button class="page-link" type="button" data-page="${n}" aria-label="Página ${n}" ${n === p ? 'aria-current="page"' : ''}>${n}</button></li>`).join('') +
+      btn(p + 1, 'Próxima página', icon('i-chevron-right'), p >= pages);
+  }
+
+  function renderSelection(pageRows) {
+    const n = state.selected.size;
+    const head = $('#checkPage');
+    const onPage = pageRows.filter(o => state.selected.has(o.id)).length;
+    head.checked = pageRows.length > 0 && onPage === pageRows.length;
+    head.indeterminate = onPage > 0 && onPage < pageRows.length;
+    head.disabled = pageRows.length === 0;
+
+    $('#bulkbar').hidden = n === 0;
+    $('#bulkText').innerHTML = `<strong>${intFmt.format(n)}</strong> ${n === 1 ? 'pedido selecionado' : 'pedidos selecionados'}`;
+    const allSel = currentList.length > 0 && currentList.every(o => state.selected.has(o.id));
+    const link = $('#selectAllMatching');
+    link.hidden = allSel || currentList.length <= pageRows.length;
+    link.textContent = `Selecionar todos os ${intFmt.format(currentList.length)} resultados`;
+  }
+
+  function renderSortHeaders() {
+    document.querySelectorAll('th .sort-btn').forEach(b => {
+      const on = b.dataset.sort === state.sort.key;
+      const th = b.closest('th');
+      th.setAttribute('aria-sort', on ? (state.sort.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+      b.querySelector('use').setAttribute('href', on ? (state.sort.dir === 'asc' ? '#i-arrow-up' : '#i-arrow-down') : '#i-sort');
+    });
+  }
+
+  /* ================= Actions ================= */
+  const byId = id => orders.find(o => o.id === id);
+  let returnFocusId = null;
+
+  function focusRowControl(id, selector) {
+    const el = document.querySelector(`tr[data-id="${id}"] ${selector}`);
+    if (el) el.focus();
+  }
+
+  function viewOrder(o) {
+    const pay = PAYMENTS[o.payment];
+    $('#viewTitle').textContent = `Pedido #${o.number}`;
+    $('#viewSub').innerHTML = `${badge(o.status)}<span>Emitido em ${dateFmt.format(o.date)} às ${timeFmt.format(o.date)}</span>`;
+    const row = (label, value, cls = '') => `<tr class="${cls}"><td colspan="4" class="tfoot-label">${label}</td><td class="col-num">${value}</td></tr>`;
+    $('#viewBody').innerHTML = `
+      <dl class="meta-grid">
+        <div><dt>Cliente</dt><dd>${esc(o.customer.name)}</dd></div>
+        <div><dt>CNPJ</dt><dd class="text-number">${o.customer.cnpj}</dd></div>
+        <div><dt>Cidade</dt><dd>${esc(o.customer.city)}/${o.customer.uf}</dd></div>
+        <div><dt>Vendedor</dt><dd>${esc(o.seller)}</dd></div>
+        <div><dt>Forma de pagamento</dt><dd>${pay.label}</dd></div>
+        <div><dt>Itens</dt><dd>${o.items.length} produtos · ${o.items.reduce((s, i) => s + i.qty, 0)} volumes</dd></div>
+        ${o.cancelReason ? `<div class="full"><dt>Motivo do cancelamento</dt><dd class="text-danger">${esc(o.cancelReason)}</dd></div>` : ''}
+      </dl>
+      <div class="table-wrap items">
+        <table class="table">
+          <caption class="visually-hidden">Itens do pedido ${o.number}</caption>
+          <thead><tr><th scope="col">SKU</th><th scope="col">Produto</th><th scope="col" class="col-num">Qtd.</th><th scope="col" class="col-num">Valor unit.</th><th scope="col" class="col-num">Subtotal</th></tr></thead>
+          <tbody>${o.items.map(it => `<tr>
+            <td class="text-mono text-muted">${it.sku}</td>
+            <td class="wrap"><div class="cell-primary"><span>${esc(it.name)}</span><span class="cell-primary__meta">${it.unit}</span></div></td>
+            <td class="col-num">${it.qty}</td>
+            <td class="col-num">${brl.format(it.price)}</td>
+            <td class="col-num">${brl.format(it.price * it.qty)}</td></tr>`).join('')}
+          </tbody>
+          <tfoot>
+            ${row('Subtotal', brl.format(o.subtotal))}
+            ${o.discount ? row('Desconto', `<span class="text-danger">− ${brl.format(o.discount)}</span>`) : ''}
+            ${row('Frete', o.freight ? brl.format(o.freight) : 'Grátis (CIF)')}
+            ${row('Total do pedido', brl.format(o.total), 'grand')}
+          </tfoot>
+        </table>
+      </div>`;
+    $('#viewDuplicate').onclick = () => { returnFocusId = null; $('#viewDlg').close(); duplicateOrder(o); };
+    returnFocusId = o.id;
+    $('#viewDlg').showModal();
+  }
+  $('#viewDlg').addEventListener('close', () => {
+    if (returnFocusId) focusRowControl(returnFocusId, '.order-link');
+    returnFocusId = null;
+  });
+
+  function duplicateOrder(o) {
+    const nextNum = String(Math.max(...orders.map(x => +x.number)) + 1);
+    const copy = {
+      ...o,
+      id: nextNum, number: nextNum,
+      date: new Date(),
+      status: 'rascunho',
+      cancelReason: undefined,
+      items: o.items.map(i => ({ ...i })),
+    };
+    orders.push(copy);
+    // Make the new draft visible: reset to defaults that include it, sorted newest first
+    state.status = 'all';
+    state.sort = { key: 'date', dir: 'desc' };
+    if (!['today', '7', '30', 'month', '90', 'year', 'all'].includes(state.period)) state.period = DEFAULT_PERIOD;
+    $('#period').value = state.period;
+    state.page = 1;
+    render();
+    const row = document.querySelector(`tr[data-id="${copy.id}"]`);
+    if (row) { row.classList.add('is-new'); row.querySelector('.order-link').focus(); }
+    toast(`Pedido #${copy.number} criado como rascunho a partir do #${o.number}.`, 'Abrir', () => viewOrder(copy));
+  }
+
+  let pendingCancel = null;
+  function askCancel(o) {
+    pendingCancel = o;
+    $('#cancelTitle').textContent = `Cancelar o pedido #${o.number}?`;
+    $('#cancelText').textContent = `${o.customer.name} · ${brl.format(o.total)}. A reserva de estoque será liberada. Esta ação não pode ser desfeita.`;
+    $('#confirmCancel').textContent = `Cancelar pedido #${o.number}`;
+    $('#cancelReason').selectedIndex = 0;
+    $('#cancelDlg').returnValue = '';
+    $('#cancelDlg').showModal();
+    $('#cancelBack').focus();
+  }
+  $('#cancelDlg').addEventListener('close', () => {
+    const o = pendingCancel; pendingCancel = null;
+    if (!o) return;
+    if ($('#cancelDlg').returnValue === 'yes') {
+      o.status = 'cancelado';
+      o.cancelReason = $('#cancelReason').value;
+      render();
+      toast(`Pedido #${o.number} cancelado.`);
+    }
+    focusRowControl(o.id, '[data-menu]');
+  });
+
+  /* ================= Row actions menu ================= */
+  const menu = $('#rowMenu');
+  let menuTrigger = null;
+  const menuItems = () => [...menu.querySelectorAll('[role="menuitem"]')];
+
+  function openMenu(trigger, focusLast = false) {
+    const o = byId(trigger.closest('tr').dataset.id);
+    menuTrigger = trigger;
+    trigger.setAttribute('aria-expanded', 'true');
+    menu.setAttribute('aria-label', `Ações do pedido ${o.number}`);
+    const cancelItem = menu.querySelector('[data-cmd="cancel"]');
+    const blocked = NON_CANCELLABLE.has(o.status);
+    cancelItem.setAttribute('aria-disabled', String(blocked));
+    const hint = $('#cancelHint');
+    hint.hidden = !blocked;
+    hint.textContent = blocked ? `Indisponível para pedidos com status “${STATUS[o.status].label}”` : '';
+
+    menu.hidden = false;
+    const r = trigger.getBoundingClientRect();
+    const mw = menu.offsetWidth, mh = menu.offsetHeight;
+    const top = r.bottom + 4 + mh > window.innerHeight ? r.top - mh - 4 : r.bottom + 4;
+    menu.style.top = `${Math.max(8, top)}px`;
+    menu.style.left = `${Math.max(8, Math.min(r.right - mw, window.innerWidth - mw - 8))}px`;
+    const items = menuItems();
+    (focusLast ? items.at(-1) : items[0]).focus();
+  }
+
+  function closeMenu(restoreFocus = true) {
+    if (menu.hidden) return;
+    menu.hidden = true;
+    if (menuTrigger) {
+      menuTrigger.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) menuTrigger.focus();
+    }
+    menuTrigger = null;
+  }
+
+  menu.addEventListener('keydown', e => {
+    const items = menuItems();
+    const i = items.indexOf(document.activeElement);
+    const go = n => { e.preventDefault(); items[(n + items.length) % items.length].focus(); };
+    if (e.key === 'ArrowDown') go(i + 1);
+    else if (e.key === 'ArrowUp') go(i - 1);
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(items.length - 1);
+    else if (e.key === 'Escape') { e.preventDefault(); closeMenu(); }
+    else if (e.key === 'Tab') closeMenu(false);
+  });
+
+  menu.addEventListener('click', e => {
+    const item = e.target.closest('[role="menuitem"]');
+    if (!item || item.getAttribute('aria-disabled') === 'true') return;
+    const o = byId(menuTrigger.closest('tr').dataset.id);
+    const cmd = item.dataset.cmd;
+    closeMenu(cmd !== 'duplicate');
+    if (cmd === 'view') viewOrder(o);
+    else if (cmd === 'duplicate') duplicateOrder(o);
+    else if (cmd === 'cancel') askCancel(o);
+  });
+
+  document.addEventListener('pointerdown', e => {
+    if (!menu.hidden && !menu.contains(e.target) && !e.target.closest('[data-menu]')) closeMenu(false);
+  });
+  window.addEventListener('resize', () => closeMenu(false));
+  window.addEventListener('scroll', () => closeMenu(false), true);
+
+  /* ================= CSV export ================= */
+  function exportCsv(list, label) {
+    if (!list.length) { toast('Nenhum pedido para exportar.'); return; }
+    const money = v => v.toFixed(2).replace('.', ',');
+    const cell = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const header = ['Pedido', 'Data', 'Hora', 'Cliente', 'CNPJ', 'Cidade', 'UF', 'Vendedor', 'Pagamento', 'Status', 'Subtotal', 'Desconto', 'Frete', 'Total'];
+    const lines = list.map(o => [
+      o.number, dateFmt.format(o.date), timeFmt.format(o.date), o.customer.name, o.customer.cnpj,
+      o.customer.city, o.customer.uf, o.seller, PAYMENTS[o.payment].label, STATUS[o.status].label,
+      money(o.subtotal), money(o.discount), money(o.freight), money(o.total),
+    ].map(cell).join(';'));
+    // BOM + ";" separator so Excel in pt-BR opens it correctly
+    const blob = new Blob(['﻿' + [header.join(';'), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const stamp = new Date().toISOString().slice(0, 10);
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `pedidos-${label}-${stamp}.csv` });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast(`${plural(list.length, 'pedido exportado', 'pedidos exportados')} para CSV.`);
+  }
+
+  /* ================= Toast ================= */
+  // Pauses while hovered or focused; toasts with an action stay longer.
+  function toast(msg, actionLabel, action) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = `${icon('i-check')}<span>${esc(msg)}</span>`;
+    if (actionLabel) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'toast__action';
+      b.textContent = actionLabel;
+      b.onclick = () => { el.remove(); action(); };
+      el.appendChild(b);
+    }
+    $('#toasts').appendChild(el);
+    let remaining = actionLabel ? 9000 : 5000, started = Date.now(), timer;
+    const run = () => { started = Date.now(); timer = setTimeout(() => el.remove(), remaining); };
+    const pause = () => { clearTimeout(timer); remaining -= Date.now() - started; };
+    el.addEventListener('mouseenter', pause); el.addEventListener('focusin', pause);
+    el.addEventListener('mouseleave', run); el.addEventListener('focusout', run);
+    run();
+  }
+
+  /* ================= Events ================= */
+  let searchTimer;
+  $('#search').addEventListener('input', e => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { state.q = e.target.value; state.page = 1; render(); }, 150);
+  });
+  $('#status').addEventListener('change', e => { state.status = e.target.value; state.page = 1; render(); });
+  $('#period').addEventListener('change', e => { state.period = e.target.value; state.page = 1; render(); });
+
+  const paySel = $('#payment');
+  Object.entries(PAYMENTS).forEach(([k, v]) => paySel.add(new Option(v.label, k)));
+  paySel.addEventListener('change', e => { state.payment = e.target.value; state.page = 1; render(); });
+
+  $('#pageSize').addEventListener('change', e => { state.pageSize = +e.target.value; state.page = 1; render(); });
+
+  function resetFilters() {
+    Object.assign(state, { q: '', status: 'all', period: DEFAULT_PERIOD, payment: '', page: 1 });
+    $('#search').value = ''; $('#period').value = DEFAULT_PERIOD; paySel.value = '';
+    render();
+    $('#search').focus();
+  }
+  $('#resetFilters').addEventListener('click', resetFilters);
+
+  $('#kpiPendingN').addEventListener('click', () => { state.status = 'aguardando'; state.page = 1; render(); $('#status').focus(); });
+
+  $('#pages').addEventListener('click', e => {
+    const b = e.target.closest('.page-link'); if (!b || b.disabled) return;
+    state.page = +b.dataset.page; render();
+    document.querySelector('[aria-labelledby="orders-caption"]').scrollIntoView({ block: 'start' });
+    $('#pages [aria-current="page"]')?.focus();
+  });
+
+  document.querySelectorAll('th .sort-btn').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.sort;
+    state.sort = state.sort.key === k
+      ? { key: k, dir: state.sort.dir === 'asc' ? 'desc' : 'asc' }
+      : { key: k, dir: k === 'customer' ? 'asc' : 'desc' };
+    render();
+  }));
+
+  $('#tbody').addEventListener('click', e => {
+    const menuBtn = e.target.closest('[data-menu]');
+    if (menuBtn) {
+      if (menuTrigger === menuBtn) closeMenu(); else { closeMenu(false); openMenu(menuBtn); }
+      return;
+    }
+    const actionBtn = e.target.closest('[data-action="view"]');
+    if (actionBtn) viewOrder(byId(actionBtn.closest('tr').dataset.id));
+  });
+  $('#tbody').addEventListener('keydown', e => {
+    const menuBtn = e.target.closest('[data-menu]');
+    if (menuBtn && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); openMenu(menuBtn, e.key === 'ArrowUp'); }
+  });
+  $('#tbody').addEventListener('change', e => {
+    const id = e.target.dataset.check; if (!id) return;
+    e.target.checked ? state.selected.add(id) : state.selected.delete(id);
+    render();
+    focusRowControl(id, '[data-check]');
+  });
+
+  $('#empty').addEventListener('click', e => {
+    const a = e.target.closest('[data-action]')?.dataset.action;
+    if (a === 'reset') resetFilters();
+    else if (a === 'new') $('#newOrderBtn').click();
+  });
+
+  $('#checkPage').addEventListener('change', e => {
+    const start = (state.page - 1) * state.pageSize;
+    currentList.slice(start, start + state.pageSize).forEach(o => e.target.checked ? state.selected.add(o.id) : state.selected.delete(o.id));
+    render();
+  });
+  $('#selectAllMatching').addEventListener('click', () => { currentList.forEach(o => state.selected.add(o.id)); render(); });
+  $('#clearSelection').addEventListener('click', () => { state.selected.clear(); render(); $('#checkPage').focus(); });
+  $('#exportSelected').addEventListener('click', () => {
+    exportCsv(sorted(orders.filter(o => state.selected.has(o.id))), 'selecionados');
+  });
+  $('#exportAllBtn').addEventListener('click', () => exportCsv(currentList, 'filtrados'));
+  $('#newOrderBtn').addEventListener('click', () => toast('Abrindo formulário de novo pedido…'));
+
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+  document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+
+  // "/" focuses search
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName) && !document.querySelector('dialog[open]')) {
+      e.preventDefault(); closeMenu(false); $('#search').focus();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

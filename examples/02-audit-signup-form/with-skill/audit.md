@@ -1,236 +1,133 @@
 # Sign-up page audit (`index.html`)
 
-**Mode:** Audit, then refactor. The fixes are in `after.html`, and `index.html` is unchanged.
-**Platform:** Responsive web (desktop has a two-column layout; below 960px it stacks).
-**Primary task:** Create an account (name, email, password, then submit).
-**Rule IDs** come from the `ui-design` skill: `RUI-*` is *Refactoring UI*, `DMMT-*` is *Don't Make Me Think*.
+**Screen type:** auth / sign-up form, used once by first-time visitors (comfortable density, lots of guidance).
+**Primary task:** create an account. **Secondary:** choose a plan, sign in instead, confirm the email.
+**Method:** code review plus screenshots at 1440×900 (light), 390×844 (mobile) and 1024×800 (dark), Nielsen heuristics, WCAG 2.2 AA checklist, and a check for template/generic design.
 
 ## Summary
 
-The page has a solid base. Labels sit outside the inputs, `autocomplete` attributes are set, validation runs on blur and then live, and a submit puts an error summary on screen and moves focus to the first invalid field. Dark mode, reduced motion and 44px targets are all handled. The problems are mostly about **honesty and clarity around the plan choice**, **asking for more than the task needs**, **controls that are hard to see** (faint input borders, focus rings that disappear), and a few **small logic bugs** that leave users unsure what to do.
+The page is solid. It uses semantic markup, real `<label>`s, `autocomplete` tokens and a `<fieldset>`/`<legend>` for plans. Validation waits until you leave a field, input is kept on error, the button blocks double submits, and the newsletter box is unchecked by default. The problems are concentrated in four places:
 
-**Element ranking**
+1. **Low-contrast borders and focus rings.** These fail WCAG AA.
+2. **The trial terms are unclear.** The paid Pro plan is pre-selected and its price is shown, but "14-day free trial, no credit card" appears only in the side panel, which is hidden on mobile.
+3. **Missing states.** There is no failed-submit state and no "resend email" option.
+4. **A password meter that contradicts the rules.**
 
-- Primary: the form fields and the submit button.
-- Secondary: the plan choice and the sign-in link.
-- Tertiary: the marketing panel, the newsletter opt-in and the testimonial.
+## Findings
 
-**Places where users hesitate before the fix**
+Format: **Severity — Symptom (where) → Principle → Fix**
 
-- "Is the $12 plan going to charge me?"
-- "Can I use my Gmail?"
-- "What do I put in *Company* if it's just me?"
-- "The meter says *Fair*, so why is my password rejected?"
-- "Where do I sign in?"
+### Blocker
 
----
+1. **Blocker — Input, select, plan-card and checkbox borders are about 1.9:1 against the surface** (`--border-strong: #b9bfd0` on white; `#3d4368` on `#161a2e` in dark mode is about 1.8:1). Low-vision users cannot see where the fields are.
+   → WCAG 1.4.11 Non-text Contrast (3:1).
+   → Add a `--border-input` token at 3:1 or better (`#858ba0` light, about 3.4:1; `#666d97` dark, about 3.3:1) and use it on every form control.
 
-## Findings, by severity
+2. **Blocker — The focus indicator is a 35%-alpha glow, about 1.8:1** (`--focus`, used on inputs, the Show button, plan cards, checkboxes and the submit button). The submit button and the Show button get no other focus cue. On the selected Pro card, the focus box-shadow replaces the selected-state inset ring, so the selected state disappears while the card has focus.
+   → WCAG 2.4.7 Focus Visible and 1.4.11.
+   → Use a solid `outline: 2px solid var(--accent); outline-offset: 2px` (about 6:1 in both themes) on all controls. Use `outline` rather than `box-shadow` so it never collides with the selected state.
 
-Each finding is written as **Symptom → Violated rule → Fix**.
+### Major
 
-### High: blocks users or costs their trust
+3. **Major — The paid plan is pre-selected and shows "$12 / user / mo", but the trial terms are only in the side panel** (`.perks`, hidden at ≤960 px). On mobile, nothing on screen says that Pro is free for 14 days or that no card is needed. The lede "Start free, upgrade any time." also contradicts the paid default.
+   → Heuristic 6, recognition over recall (bring decision information to the decision). Honesty rule: no hidden costs.
+   → Put "Pro and Business start with a 14-day free trial. No credit card required." as a hint under the "Choose a plan" legend, visible at every width. Replace the contradictory lede.
 
-**1. The paid plan is pre-selected, and the trial terms are hidden where the choice is made.**
-- **Symptom:**
-  - Pro ($12/user/mo) is checked by default.
-  - The only mention of "14-day free trial, no credit card" is in the side panel, and that panel's perks list is `display:none` below 960px. Mobile users never see it.
-  - The lede says "Start free, upgrade any time", which contradicts the paid default.
-  - The button always says "Create account", whichever plan is picked.
-- **Rules broken:** Be upfront about prices `COPY-05 [DMMT-C11-04]`. Resist deceptive patterns (Golden Rule 14). Eliminate question marks `[DMMT-C01-01]`.
-- **Fix:**
-  - Put "✓ Free for 14 days. No card needed." inside the Pro and Business options, so it shows at every width.
-  - Remove the contradictory lede.
-  - Make the button label follow the selected plan: **Create free account**, **Start free Pro trial** or **Start free Business trial**.
-  - Pro stays pre-selected, which is a business choice, but it is now fully disclosed.
+4. **Major — No failed-submit state.** The simulated request always succeeds, and the code has no path for "email already registered" or a network or server error. The button would stay busy, or the user would get no explanation.
+   → Heuristic 9 (help users recognize, diagnose and recover from errors). State inventory: error.
+   → Handle rejection. Show "An account with this email already exists" on the email field with a **Sign in instead** link. Show a form-level alert for network or server failures. Keep all input and re-enable the button.
 
-**2. Control boundaries fail non-text contrast.**
-- **Symptom:** The input, select and plan-card borders use `--border-strong`, which is #b9bfd0 on white. That is **1.84:1** in light mode and **1.80:1** in dark mode (#3d4368 on #161a2e). The edges of the fields barely show.
-- **Rules broken:** Input borders are the affordance `HIER-12 [DMMT-C03-08]`. Contrast floor of 3:1 for UI components `COLOR-06` (WCAG 1.4.11).
-- **Fix:** Add a separate token, `--border-input`. In light mode it is `hsl(226 12% 54%)`, about 3.8:1 on white. In dark mode it is `hsl(230 16% 48%)`, about 3.4:1 on the surface. The pale `--border` token now only draws the card edge and the empty strength-meter segments.
+5. **Major — The strength meter can contradict the rules.** `Abcdefgh!` scores "Good" (3/4) but is rejected for having no number. A password that does not meet the requirements should never look acceptable.
+   → Heuristic 5 (error prevention) and consistency.
+   → Turn the hint into a live requirement checklist (icon plus text, not color alone). Show "Too weak" until both requirements are met, and compute strength only after that.
 
-**3. Focus indicators disappear in some environments.**
-- **Symptom:**
-  - Every focus style is `outline: none` plus a `box-shadow` ring. Windows High Contrast (forced colors) mode removes box-shadows, so keyboard users see no focus at all.
-  - On checkboxes, Safari does not draw a `box-shadow`, so the terms and newsletter boxes show no focus there in any mode.
-- **Rule broken:** Full keyboard access `A11Y-03 [DMMT-C12-01]`.
-- **Fix:**
-  - Add one global `:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }`.
-  - Text inputs keep their ring, but now use `outline: 2px solid transparent` underneath it. A transparent outline becomes visible in forced-colors mode.
-  - Checkboxes and radios fall back to the real outline.
+6. **Major — The error summary does not say which fields are wrong.** "Please fix the 3 highlighted fields below." gives a number but no names and no links. Screen-reader users hear the count, then must find the fields.
+   → Heuristic 9. WCAG 3.3.1 Error Identification.
+   → List each invalid field as a link that moves focus to that field (GOV.UK error-summary pattern). Keep focus moving to the first invalid field.
 
-**4. The form asks for more than sign-up needs, and one field is unclear.**
-- **Symptom:**
-  - The form has 8 fields plus a plan choice.
-  - *Phone* is optional and nothing in the flow uses it.
-  - *Team size* is required.
-  - *Company* is required even though "Just me" is a team-size option, so solo users have to invent a company name.
-- **Rules broken:** Collect only strictly necessary data `FORM-03 [DMMT-C11-04]`. Use the obvious label `COPY-01`.
-- **Fix:**
-  - Remove *Phone*.
-  - Make *Team size* optional.
-  - Relabel *Company* as **Workspace name**, with the hint "Usually your company or team name. You can change it later." This matches how the value is actually used: the success message calls it the workspace. The field still submits as `company`, so the backend contract does not change.
+7. **Major — The success state is a dead end.** There is no **Resend email** action. "Use a different email" is a link with `href="#"` that performs an action. The tab title does not change.
+   → Shneiderman, "design dialogs to yield closure". State inventory: success plus the next action. WCAG 2.4.2 Page Titled.
+   → Add a **Resend email** button with a status message, make "Use a different email" a `<button>`, and set `document.title` to "Check your inbox · Acme Projects".
 
-### Medium: causes hesitation or errors
+8. **Major (product decision, not applied) — Eight inputs to create an account.** Company, team size and phone are not needed to create an account and add friction on mobile.
+   → "Collect only strictly necessary data".
+   → Consider moving company, team size and phone into onboarding after email confirmation. **Kept in `after.html`** because removing fields changes the business flow and needs a product decision.
 
-**5. The strength meter contradicts the validator.**
-- **Symptom:** "Abcdefgh" has no number, so it is rejected, but the meter shows **Fair** in amber. "abcdefg1" is accepted and also shows Fair. Users get mixed signals.
-- **Rule broken:** Eliminate question marks `[DMMT-C01-01]`.
-- **Fix:**
-  - The meter shows at most **Weak** until the password meets the rules.
-  - A valid password starts at Fair. Mixed case adds a level, and a symbol or 14+ characters adds another.
-  - Letter checks use `\p{L}` in both the meter and the validator, so non-Latin passwords are treated the same way.
+### Minor
 
-**6. The error summary goes stale.**
-- **Symptom:** After a failed submit, "Please fix the 3 highlighted fields below." stays on screen after the user fixes all three, until the next submit.
-- **Rule broken:** Inline error recovery `FORM-04 [DMMT-C11-03]`.
-- **Fix:** Once the summary has been shown, it updates its count as fields are fixed and hides itself at zero.
+9. **Minor — Heading order is h2 then h1.** The side-panel tagline is an `<h2>` that comes before the page's `<h1>`. The success view's heading is an `<h2>`, so that state has no h1.
+   → WCAG 1.3.1 Info and Relationships.
+   → Make the tagline a styled paragraph, and make the success heading the `<h1>` of that view.
 
-**7. "Use a different email" triggers an error the user didn't make.**
-- **Symptom:** That link clears the password and then fires an `input` event. The password field is still marked as touched, so "Please create a password." appears in red as soon as the user returns to the form.
-- **Rule broken:** Errors should never blame users `FORM-04`.
-- **Fix:** Reset the touched state and clear the password error before resetting the strength meter.
+10. **Minor — "Sign in" is only at the very bottom.** Returning users who reach the sign-up page have to scroll past the whole form, which is about 1,500 px on mobile.
+    → Jakob's law (sign-up pages put "Already have an account?" at the top). Fitts's law.
+    → Move it to the lede under the h1, replacing the contradictory "Start free, upgrade any time."
 
-**8. The two-column field pairs and three-column plan cards are cramped and slow to scan.**
-- **Symptom:**
-  - *Full name* and *Work email*, and *Company* and *Team size*, sit side by side even though the pairs aren't related. The eye zig-zags across the form.
-  - Between 561px and 960px, the three plan cards are each about 180px wide, so prices and descriptions wrap awkwardly.
-  - The card is 620px wide, which makes the inputs much wider than their content.
-- **Rules broken:** Grouping and prominence `HIER-02 [DMMT-C03-02]`. Size containers to their content `LAY-04 [RUI-C03-03]`.
-- **Fix:**
-  - Use a single-column form in a card with `max-width: 480px`.
-  - Turn the plans into stacked rows: a native radio, then name and price on one line, then a description and the trial note. This works at every width, so the ≤560px plan override is no longer needed.
+11. **Minor — The Show button sets `aria-pressed` and also changes its label** (Show ↔ Hide, plus an `aria-label` added only after the first click). Screen readers announce "Hide password, pressed", which is a double state. Focus also jumps away from the button to the input.
+    → WAI-ARIA APG (a toggle either has a fixed label with `aria-pressed`, or a changing label without it).
+    → Remove `aria-pressed`. Use `aria-label="Show password"` / `"Hide password"` from the start. Leave focus on the button.
 
-**9. The heading structure is wrong.**
-- **Symptom:**
-  - The marketing slogan is an `<h2>` that comes before the page's `<h1>` in the DOM.
-  - After success, the form (and its `<h1>`) is hidden, which leaves the page with only an `<h2>`.
-  - The slogan is also visually *bigger* (up to 2.1rem) than the form's heading (1.6rem), so it competes with the task.
-- **Rules broken:** Semantic heading order `A11Y-03`. Separate visual and semantic hierarchy `HIER-09`. Emphasize by de-emphasizing competitors `HIER-06 [RUI-C02-03]`.
-- **Fix:**
-  - The slogan becomes a styled `<p>` at 1.5rem, and the form `<h1>` goes up to 1.75rem.
-  - The success heading becomes an `<h1>`. Only one of the two views is visible at a time.
-  - Give the `<aside>` an accessible name.
+12. **Minor — Placeholder text is about 3.6:1** (`--muted` at 75% opacity).
+    → WCAG 1.4.3.
+    → Use full `--muted` (about 6:1).
 
-**10. "Work email" makes people with personal addresses hesitate.**
-- **Symptom:** The label suggests that Gmail and similar addresses are refused, but the validator accepts any email.
-- **Rule broken:** Use the obvious label `COPY-01`.
-- **Fix:**
-  - Change the label to **Email**. The `you@company.com` placeholder still hints at the preferred kind of address.
-  - Add `autocapitalize="none"` and `spellcheck="false"`.
+13. **Minor — Status changes are not announced.** "Creating account…" is not in a live region. The success container combines `aria-live` with `display:none` and focus, so it can be announced twice or not at all.
+    → WCAG 4.1.3 Status Messages.
+    → Add a polite `role="status"` region for busy and resend messages. On success, move focus to the h1 and drop `aria-live` from the container.
 
-**11. The sign-in link is buried at the bottom.**
-- **Symptom:** Returning users who land here have to scroll past the whole form to find "Sign in". On mobile that is several screens down.
-- **Rule broken:** Design for scanning and satisficing `[DMMT-C02-01]`.
-- **Fix:** Move "Already have an account? Sign in" to sit right under the `<h1>`, in place of the removed lede.
+14. **Minor — The busy submit button uses `disabled`.** The focused button loses focus to `<body>`, so keyboard and screen-reader users lose their place.
+    → WCAG 2.4.3 Focus Order.
+    → Use `aria-disabled="true"` with a JavaScript guard against double submit.
 
-**12. The show/hide password button sends two signals.**
-- **Symptom:** The button uses `aria-pressed` *and* swaps its label ("Show"/"Hide"). A screen reader then says things like "Hide password, toggle button, pressed", which is ambiguous.
-- **Rule broken:** `A11Y-03`.
-- **Fix:**
-  - Drop `aria-pressed` and keep the visible label swap: `Show`/`Hide` plus a visually hidden " password".
-  - Use `aria-disabled` instead of `disabled` on the submit button while the request is in flight. A disabled button loses keyboard focus. A `busy` guard prevents double submits.
+15. **Minor — Mobile shows a marketing block above the form.** The gradient header with the tagline and paragraph takes about 170 px before "Create your account". Meanwhile the one useful perk (the trial) is hidden.
+    → Aesthetic and minimalist design. Primary task first.
+    → At ≤960 px, show only a compact brand bar. The trial information is now in the form (finding 3).
 
-### Low: polish and consistency
+16. **Minor — Terms and Privacy links open a new tab without saying so** (`target="_blank"`).
+    → WCAG 3.2.5 (advisory) and predictability.
+    → Add visually hidden "(opens in new tab)" text. Keep the new tab so the form is not lost.
 
-**13. There is no real token scale.**
-- **Symptom:**
-  - There are about 11 font sizes (.7, .8, .825, .85, .875, .9, .925, .95, 1, 1.15, 1.5, 1.6rem…).
-  - Spacing values sit closer than 25% apart (10/12/14/16, 20/24/28).
-  - Colors are hex values picked by guesswork.
-- **Rules broken:** Constrained scales `LAY-02 [RUI-C03-02]` and `TYPE-01`. Use HSL `COLOR-01`.
-- **Fix:**
-  - Type: 0.75 (uppercase badge only), 0.875, 1, 1.5 and 1.75rem.
-  - Spacing: 4, 8, 12, 16, 24, 32 and 48px.
-  - All colors become HSL tokens, in light and dark sets.
+### Polish
 
-**14. The side panel uses white text at reduced opacity.**
-- **Symptom:** Secondary text in the panel is `rgba(255,255,255,.82)` and `.7`. It looks washed out. At the lightest gradient stop (#4f46e5), the lede comes out at about **4.4:1**, which is just under AA.
-- **Rules broken:** No reduced-opacity or neutral text on colored surfaces `COLOR-05 [RUI-C02-09]`. `COLOR-06`.
-- **Fix:** Use indigo tints that match the hue: `hsl(240 100% 94%)` for body text, about 4.9:1 at the lightest stop, and `hsl(240 70% 85%)` for the caption.
+17. **Polish — The "Popular" badge is 11.2 px** (`.7rem`). This is below the 12 px floor.
+    → Use `.75rem`.
 
-**15. Name validation is too strict.**
-- **Symptom:** The "at least 2 characters" rule rejects real single-character names.
-- **Rule broken:** Input tolerance `FORM-02`.
-- **Fix:** Drop the length rule and keep only the check that the name contains a letter.
+18. **Polish — The testimonial is indented 40 px** (default `<figure>` margin) and does not line up with the rest of the panel.
+    → Set `.quote { margin: auto 0 0; }`.
 
-**16. The copy is wordy.**
-- **Symptom:** "Please …" starts every error. The newsletter label is long. The success message opens with "Welcome aboard, X!" and packs the plan, the company and the confirmation into one long sentence. There is no help if the email doesn't arrive.
-- **Rules broken:** Cut needless words `COPY-02`. Remove happy talk `COPY-03`.
-- **Fix:**
-  - Errors become shorter and more direct, and the password-length error shows a live count.
-  - The success message is now: "We sent a confirmation link to **email**. Open it to start your 14-day Pro trial in *Workspace*."
-  - Add the line "Can't find it? Check your spam folder, or use a different email."
+19. **Polish — The empty strength bar is shown before typing,** and its label reserves 64 px of blank space. The bar therefore stops short of the input's edge (visible in the desktop screenshot).
+    → Hide the meter until there is input.
 
-**17. External links give no warning.**
-- **Symptom:** The Terms and Privacy links open in a new tab without saying so.
-- **Rule broken:** `A11Y-03`.
-- **Fix:** Add a visually hidden "(opens in a new tab)" to each link. Opening a new tab is still the right behavior, because it keeps the form data intact.
+20. **Polish — The side panel uses a decorative indigo gradient.**
+    → Use a flat brand surface token (`--brand-panel`). Color is used only for meaning.
 
-**18. The "Popular" badge is a dark pill on the plan card.**
-- **Symptom:** The badge uses a solid accent fill with white text, which competes with the primary button.
-- **Rule broken:** Flip contrast on secondary badges `COLOR-06`.
-- **Fix:** Use dark indigo text on a light indigo fill, inline next to the plan name, with wider letter-spacing for the uppercase text.
+21. **Polish — The error icon's `::before { content: "!" }` is read aloud by some screen readers** as "exclamation".
+    → Use `content: "!" / ""` (empty alt text for generated content).
 
----
+22. **Polish — The email field autocapitalizes and spell-checks on mobile.**
+    → Add `autocapitalize="none" spellcheck="false"`.
 
-## Subtract before adding
+## What's already good (kept)
 
-Most of the fixes remove or reduce something rather than adding to the page:
+- Labels outside the fields, "(optional)" marked, and correct `autocomplete` and `inputmode`.
+- Errors appear after blur and update live after that. Input is never cleared on error.
+- The phone field accepts spaces, dashes, brackets and `+`.
+- Password paste is allowed (WCAG 3.3.8).
+- The newsletter box is unchecked by default. Unsubscribe and frequency are stated.
+- The plan radios are native inputs in a fieldset, so arrow keys work.
+- Dark theme and `prefers-reduced-motion` are supported. The page reflows to one column on mobile.
 
-- **Removed:** the Phone field, the contradictory lede, `aria-pressed`, the custom radio graphics (replaced by native radios), the two-column rows and the 3-column plan grid.
-- **Downgraded:** the slogan's size, and Team size to optional.
-- **Added, all at the point of decision:**
-  - the trial note in the paid plans
-  - the Workspace name hint
-  - the sign-in link at the top
-  - the spam-folder line on the success screen
+## Fix order
 
-  Each one answers a specific question users would otherwise have.
+1. Contrast tokens for borders and focus (1, 2, 12). Small CSS change, unblocks low-vision and keyboard users.
+2. Trial transparency and sign-in at the top (3, 10, 15).
+3. Error and success states (4, 6, 7, 13, 14).
+4. Password checklist and meter (5, 19), toggle semantics (11).
+5. The remaining Minor and Polish items.
+6. Product decision on removing fields (8).
 
-## Left as is, on purpose
+## Not verified
 
-- **Pro stays pre-selected.** It is fully disclosed now, and changing the default is a product decision.
-- **The terms checkbox stays.** A "By creating an account you agree to…" line under the button would remove one required control and one error state, but legal should approve that change first.
-- **The newsletter box stays unchecked by default.** That is already correct.
-
-## Contrast spot checks for `after.html`
-
-I worked these out by hand from the HSL tokens. I could not run a contrast script in this session.
-
-| Pair | Light | Dark |
-|---|---|---|
-| Muted text / surface | ≈6.4:1 | ≈7.9:1 |
-| Input border / surface (needs 3:1) | ≈3.8:1 | ≈3.4:1 |
-| Link (accent) / surface | ≈6.3:1 | ≈5.7:1 |
-| Button text / accent | ≈6.3:1 | ≈6.2:1 |
-| Error text / surface | ≈6.1:1 | ≈6.9:1 |
-| Trial note (success) / selected-plan tint | ≈5.1:1 | ≈8:1 |
-| Badge text / badge fill | ≈8.4:1 | ≈9:1 |
-
-## Self-audit gate for `after.html`
-
-| # | Check | Result |
-|---|---|---|
-| 1 | Glance clarity | Yes |
-| 2 | Scope discipline | Yes |
-| 3 | System adherence: rem/px scales, HSL tokens | Yes |
-| 4 | Hierarchy and noise | Yes |
-| 5 | Actions and affordances | Yes |
-| 6 | Layout and grouping | Yes |
-| 7 | Typography craft | Yes |
-| 8 | Color and contrast | Yes |
-| 9 | Surfaces and polish | Yes |
-| 10 | Ruthless copy | Yes |
-| 11 | Orientation and scent | Yes |
-| 12 | Forgiving interaction and accessibility | Yes |
-| 13 | Goodwill and honesty | Yes |
-| 14 | Reference coverage | Yes |
-
-**Notes on the gate:**
-- **Check 3:** A few component sizes are fixed by the component, not drawn from the spacing scale: the 18px control size, the 72px password padding and the 36px toggle height.
-- **Check 9:** There is no user-generated content on this page, so empty states don't apply.
-- **Check 11:** There is no navigation on this page. Orientation comes from the brand link, the `<h1>` and the sign-in link.
-- **Check 14:** I used three references: copy-forms-and-accessibility, hierarchy-and-affordances, and color-and-contrast.
-
-**Recommended next step:** Run a quick DIY test (`TEST-03`) with 3 people. Ask them to "Sign up for a team of 4 and don't get charged", and watch how they handle the plan choice.
+- No real screen-reader session (VoiceOver/NVDA) or axe scan was run. The ARIA findings come from reading the code.
+- Contrast ratios were calculated by hand with the WCAG luminance formula, so treat them as approximate (±0.1).
+- The links (`href="#"`) and the sign-up request are placeholders in the source. Real destinations and API error codes are unknown. `after.html` simulates them: `taken@example.com` triggers the "already registered" error, and going offline triggers the network error.

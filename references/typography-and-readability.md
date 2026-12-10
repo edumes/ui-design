@@ -4,20 +4,20 @@ Read this reference when configuring typography tokens, choosing UI typefaces, a
 
 ## Type Scale and Typefaces
 
-### TYPE-01: Define a Non-Linear Type Scale Strictly in `px` or `rem` `[RUI-C04-01]`
+### Define a Non-Linear Type Scale Strictly in `px` or `rem`
 
 - **Trigger:** Creating typography design tokens or setting `font-size` in stylesheets and UI components.
 - **Rule (IF → THEN):**
   - **IF** defining a type scale → **THEN** choose a **non-linear discrete scale** with fine jumps at body/UI sizes and larger jumps at display sizes (e.g., `12, 14, 16, 18, 20, 24, 30, 36, 48, 60, 72px`) rather than arbitrary pixels or rigid mathematical ratios (`4:5`, `2:3`, `1:1.618`) that yield awkward intermediate values.
   - **IF** implementing font-size tokens in CSS → **THEN** use **`px` or `rem` exclusively**—never use `em` for type-scale tokens, because nested `em` multipliers compound and silently produce off-scale computed sizes.
-  - **IF** choosing between `px` and `rem` → **THEN** prefer `rem`, because it also respects the user's browser Text Size setting (see `TYPE-03`).
+  - **IF** choosing between `px` and `rem` → **THEN** prefer `rem`, because it also respects the user's browser Text Size setting.
 - **Anti-pattern:** Scattering every pixel value from `10px` to `24px` across an app, debating `46px` vs. `48px` on a headline, or nesting `.875em` inside `1.25em` (`20px`) to accidentally compute `17.5px`.
 - **Contrast (Bad → Good):**
   - *Bad:* `.parent { font-size: 1.25em; } .child { font-size: 0.875em; }` → computed `17.5px` (off scale).
   - *Good:* `.parent { font-size: 1.25rem; } .child { font-size: 0.875rem; }` → exact `20px` and `14px` on scale.
 - **Audit check:** Do all font sizes belong to a constrained non-linear scale expressed strictly in `px` or `rem` (preferably `rem`) with zero `em` scale tokens? (`Yes`/`No`)
 
-### TYPE-02: Filter and Choose High-Craft UI Typefaces `[RUI-C04-07]`
+### Filter and Choose High-Craft UI Typefaces
 
 - **Trigger:** Selecting a typeface family for application UI copy from a font directory (e.g., Google Fonts).
 - **Rule (IF → THEN):**
@@ -28,14 +28,14 @@ Read this reference when configuring typography tokens, choosing UI typefaces, a
 - **Anti-pattern:** Selecting 1–2 weight display fonts or narrow, low-x-height condensed fonts for dense forms, tables, and body text.
 - **Audit check:** Does the selected UI typeface offer 5+ weights (10+ styles with italics) and avoid condensed/low-x-height geometry for body copy? (`Yes`/`No`)
 
-### TYPE-03: Ban Small Low-Contrast Type and Fixed Non-Resizable Fonts `[DMMT-C12-01, DMMT-C13-01]`
+### Ban Small Low-Contrast Type and Fixed Non-Resizable Fonts
 - **IF** styling body text, captions, helper text, or metadata **→ THEN** never combine small font sizes with low-contrast colors (e.g., light grey micro-copy), and move beyond fixed-size fonts (use `rem`) so pages respond cleanly when users increase browser Text Size—not only full-page Zoom. Increasing Text Size is a three-second accessibility test most sites still fail.
 - **Anti-pattern:** Light gray micro-copy on white backgrounds or rigid pixel typography that breaks or ignores browser text-size adjustments.
 - **When NOT to apply:** Large low-contrast display text or small high-contrast labels are less severe than small low-contrast text, though still best minimized.
 
 ## Line Geometry and Alignment
 
-### TYPE-04: Align Mixed Font Sizes on the Same Line by `baseline` `[RUI-C04-02]`
+### Align Mixed Font Sizes on the Same Line by `baseline`
 
 - **Trigger:** Placing text of different sizes horizontally on the same row (e.g., card title + inline action link, or `$450` + `USD/NIGHT`).
 - **Rule (IF → THEN):** **IF** two or more text elements of different font sizes share a horizontal row → **THEN** align them along their typographic **`baseline`** (`align-items: baseline`) rather than vertically centering them.
@@ -45,7 +45,7 @@ Read this reference when configuring typography tokens, choosing UI typefaces, a
   - *Good:* `display: flex; align-items: baseline;` anchoring both texts cleanly to one baseline.
 - **Audit check:** Are all mixed-size inline text pairs aligned on their `baseline` instead of centered vertically? (`Yes`/`No`)
 
-### TYPE-05: Scale `line-height` Proportionally to Width and Inversely to Size `[RUI-C04-03]`
+### Scale `line-height` Proportionally to Width and Inversely to Size
 
 - **Trigger:** Setting `line-height` on narrow vs. wide paragraphs, small UI captions, and multi-line display headings.
 - **Rule (IF → THEN):**
@@ -54,7 +54,7 @@ Read this reference when configuring typography tokens, choosing UI typefaces, a
 - **Anti-pattern:** Applying one global `line-height: 1.5` across wide body paragraphs, small helper text, and `48px` multi-line headlines.
 - **Audit check:** Does `line-height` increase (`1.5`→`2`) for wider/smaller text blocks and tighten (toward `1`) for large headlines? (`Yes`/`No`)
 
-### TYPE-11: Keep Line Length Between 45 and 75 Characters `[RUI-C04-09]`
+### Keep Line Length Between 45 and 75 Characters
 
 - **Trigger:** Setting the width of paragraphs, article bodies, help text, or any multi-line prose.
 - **Rule (IF → THEN):**
@@ -64,7 +64,7 @@ Read this reference when configuring typography tokens, choosing UI typefaces, a
 - **Trade-off:** Going a bit past 75 characters can work, but it is risky territory; stay within 45–75 to play it safe.
 - **Audit check:** Do all prose blocks stay within roughly 45–75 characters per line, even inside wide content areas? (`Yes`/`No`)
 
-### TYPE-06: Align Text, Table Numbers, and Justified Copy for Readability `[RUI-C04-05]`
+### Align Text, Table Numbers, and Justified Copy for Readability
 
 - **Trigger:** Setting `text-align` on headings, marketing/UI copy blocks, numeric data table columns, or formal editorial layouts.
 - **Rule (IF → THEN):**
@@ -76,7 +76,7 @@ Read this reference when configuring typography tokens, choosing UI typefaces, a
 - **When NOT to apply / Trade-off:** Left-aligned text remains equally effective even in formal editorial layouts where hyphenated justification is acceptable.
 - **Audit check:** Are centered blocks capped at 2–3 lines, numeric table columns right-aligned, and any justified paragraphs hyphenated? (`Yes`/`No`)
 
-### TYPE-07: Preserve Default `letter-spacing`, Widen All-Caps, and Tighten Headlines `[RUI-C04-06, RUI-C04-08]`
+### Preserve Default `letter-spacing`, Widen All-Caps, and Tighten Headlines
 
 - **Trigger:** Styling normal body copy, `ALL CAPS` badges/labels, or using a body typeface at headline scale.
 - **Rule (IF → THEN):**
@@ -88,20 +88,20 @@ Read this reference when configuring typography tokens, choosing UI typefaces, a
 
 ## Scannable Text and Links
 
-### TYPE-08: Anchor Headings and Differentiate Hierarchy Levels `[DMMT-C03-04]`
+### Anchor Headings and Differentiate Hierarchy Levels
 - **IF** presenting text-heavy pages, settings, or documentation **→ THEN** insert descriptive headings more frequently than feels necessary so they act as an inline outline.
 - **IF** using multiple heading levels (`<h1>`, `<h2>`, `<h3>`) **→ THEN** make level differences obvious and impossible to miss, by making each higher level larger or by leaving more space above it.
 - **IF** setting vertical margins on headings **→ THEN** always place a heading noticeably closer to the content it introduces than to the preceding block (larger top margin than bottom margin, never equal).
 - **Anti-pattern:** Floating headings equidistant between paragraphs, or styling `<h2>` and `<h3>` nearly identically so hierarchy blurs.
 
-### TYPE-09: Break Prose Into Short Paragraphs, Spaced Lists, and Moderated Bold `[DMMT-C03-05]`
+### Break Prose Into Short Paragraphs, Spaced Lists, and Moderated Bold
 - **IF** a paragraph is long **→ THEN** split it into shorter paragraphs (even single-sentence paragraphs are fine online); there is almost always a reasonable place to break it in two.
 - **IF** a paragraph contains a series of items separated by commas or semicolons **→ THEN** convert it into a bulleted list with a small amount of extra vertical space between items.
 - **IF** highlighting scannable concepts inside prose **→ THEN** bold key terms where they first appear, sparingly, so scanning eyes catch them immediately.
 - **Anti-pattern:** Long "walls of words", tightly packed bullet lists with zero extra gap between items, or over-bolding entire sentences until emphasis disappears.
 - **When NOT to apply:** Do not bold key terms that are already styled as text links.
 
-### TYPE-10: Calibrate Link Emphasis to Interface Density and Flow Priority `[RUI-C04-04]`
+### Calibrate Link Emphasis to Interface Density and Flow Priority
 
 - **Trigger:** Styling links inside editorial paragraphs, dense link-heavy views (tables, dashboards, feeds), or ancillary metadata.
 - **Rule (IF → THEN):**

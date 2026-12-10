@@ -1,0 +1,53 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "examples/05-redesign-in-design-system/before/orders.html"
+        ],
+        "createdAt": "2026-12-10T11:55:32.656Z",
+        "reason": "Claude: generated 'before' fixture of a with/without-skill experiment; must stay as stock Claude Code produced it"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "examples/05-redesign-in-design-system/before/customers.html"
+        ],
+        "createdAt": "2026-12-10T11:55:32.674Z",
+        "reason": "Claude: generated 'before' fixture of a with/without-skill experiment; must stay as stock Claude Code produced it"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "examples/05-redesign-in-design-system/without-skill/orders.html"
+        ],
+        "createdAt": "2026-12-10T11:57:40.956Z",
+        "reason": "Claude: generated 'without skill' baseline of a with/without-skill experiment; must stay as stock Claude Code produced it"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "examples/05-redesign-in-design-system/without-skill/customers.html"
+        ],
+        "createdAt": "2026-12-10T11:57:40.970Z",
+        "reason": "Claude: generated 'without skill' baseline of a with/without-skill experiment; must stay as stock Claude Code produced it"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "examples/05-redesign-in-design-system/with-skill/customers.html"
+        ],
+        "createdAt": "2026-12-10T12:09:35.344Z",
+        "reason": "Claude: byte-identical copy of the generated 'before' fixture carried into the with-skill output folder; not edited by the skill"
+      }
+    ]
+  }
+}

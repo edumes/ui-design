@@ -1,0 +1,208 @@
+/* ==========================================================================
+   Design tokens — ERP Distribuidoras (admin web)
+   Light theme. Every value used by components.css must come from here.
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     Color — primitives
+     Raw palette. Components should prefer the semantic aliases below.
+     ------------------------------------------------------------------------ */
+  --gray-0:   #ffffff;
+  --gray-25:  #fbfcfd;
+  --gray-50:  #f6f7f9;
+  --gray-100: #eef0f3;
+  --gray-200: #e0e4e9;
+  --gray-300: #cbd1d9;
+  --gray-400: #9aa3af;
+  --gray-500: #6b7480;
+  --gray-600: #4d5560;
+  --gray-700: #363c45;
+  --gray-800: #23272e;
+  --gray-900: #15181c;
+
+  --blue-50:  #eef4ff;
+  --blue-100: #dae6ff;
+  --blue-200: #b6ccfc;
+  --blue-500: #2f6be4;
+  --blue-600: #1f56c8;
+  --blue-700: #1a46a3;
+  --blue-800: #163a84;
+
+  --green-50:  #ebf8f0;
+  --green-100: #cfeedb;
+  --green-600: #17834a;
+  --green-700: #116a3b;
+
+  --amber-50:  #fff6e5;
+  --amber-100: #ffe7b8;
+  --amber-600: #b25e00;
+  --amber-700: #8f4b00;
+
+  --red-50:  #fdeeee;
+  --red-100: #fad4d4;
+  --red-600: #cc2b2b;
+  --red-700: #a82121;
+
+  --navy-800: #17213a;
+  --navy-900: #0f172b;
+
+  /* ------------------------------------------------------------------------
+     Color — semantic
+     ------------------------------------------------------------------------ */
+  /* Surfaces */
+  --color-bg:              var(--gray-50);   /* page background            */
+  --color-surface:         var(--gray-0);    /* cards, tables, inputs      */
+  --color-surface-subtle:  var(--gray-25);   /* table header, zebra        */
+  --color-surface-hover:   var(--gray-50);
+  --color-surface-sunken:  var(--gray-100);
+
+  /* Text */
+  --color-text:            var(--gray-900);
+  --color-text-secondary:  var(--gray-600);
+  --color-text-muted:      var(--gray-500);
+  --color-text-disabled:   var(--gray-400);
+  --color-text-on-primary: var(--gray-0);
+
+  /* Borders */
+  --color-border:          var(--gray-200);
+  --color-border-strong:   var(--gray-300);
+  --color-border-hover:    var(--gray-400);
+
+  /* Brand / interactive */
+  --color-primary:         var(--blue-600);
+  --color-primary-hover:   var(--blue-700);
+  --color-primary-active:  var(--blue-800);
+  --color-primary-subtle:  var(--blue-50);
+  --color-primary-muted:   var(--blue-100);
+  --color-focus-ring:      var(--blue-200);
+  --color-link:            var(--blue-600);
+
+  /* Status */
+  --color-success:         var(--green-600);
+  --color-success-strong:  var(--green-700);
+  --color-success-subtle:  var(--green-50);
+  --color-success-border:  var(--green-100);
+
+  --color-warning:         var(--amber-600);
+  --color-warning-strong:  var(--amber-700);
+  --color-warning-subtle:  var(--amber-50);
+  --color-warning-border:  var(--amber-100);
+
+  --color-danger:          var(--red-600);
+  --color-danger-hover:    var(--red-700);
+  --color-danger-subtle:   var(--red-50);
+  --color-danger-border:   var(--red-100);
+
+  --color-info:            var(--blue-700);
+  --color-info-subtle:     var(--blue-50);
+  --color-info-border:     var(--blue-100);
+
+  --color-neutral:         var(--gray-600);
+  --color-neutral-subtle:  var(--gray-100);
+  --color-neutral-border:  var(--gray-200);
+
+  /* Sidebar (dark navigation on a light app) */
+  --color-sidebar-bg:          var(--navy-900);
+  --color-sidebar-bg-hover:    var(--navy-800);
+  --color-sidebar-text:        var(--gray-300);
+  --color-sidebar-text-strong: var(--gray-0);
+  --color-sidebar-muted:       var(--gray-500);
+  --color-sidebar-border:      var(--navy-800);
+  --color-sidebar-active-bg:   var(--blue-600);
+  --color-sidebar-active-text: var(--gray-0);
+
+  /* ------------------------------------------------------------------------
+     Spacing — 4px base
+     ------------------------------------------------------------------------ */
+  --space-0:  0;
+  --space-1:  0.25rem;  /*  4px */
+  --space-2:  0.5rem;   /*  8px */
+  --space-3:  0.75rem;  /* 12px */
+  --space-4:  1rem;     /* 16px */
+  --space-5:  1.25rem;  /* 20px */
+  --space-6:  1.5rem;   /* 24px */
+  --space-8:  2rem;     /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+
+  /* ------------------------------------------------------------------------
+     Typography
+     System stack only — no external fonts.
+     ------------------------------------------------------------------------ */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+               "Liberation Mono", monospace;
+
+  /* Type scale (1.125 minor-second-ish, tuned for dense admin UIs) */
+  --text-xs:   0.75rem;    /* 12px — badges, captions        */
+  --text-sm:   0.8125rem;  /* 13px — table cells, helper text */
+  --text-base: 0.875rem;   /* 14px — body, inputs, buttons   */
+  --text-md:   1rem;       /* 16px — section titles          */
+  --text-lg:   1.125rem;   /* 18px — card titles             */
+  --text-xl:   1.375rem;   /* 22px — page titles             */
+  --text-2xl:  1.75rem;    /* 28px — large numbers           */
+
+  --leading-tight:  1.25;
+  --leading-normal: 1.5;
+
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  --tracking-wide: 0.04em;
+
+  /* ------------------------------------------------------------------------
+     Radius
+     ------------------------------------------------------------------------ */
+  --radius-sm:   4px;
+  --radius-md:   6px;
+  --radius-lg:   8px;
+  --radius-xl:   12px;
+  --radius-full: 999px;
+
+  /* ------------------------------------------------------------------------
+     Shadows
+     ------------------------------------------------------------------------ */
+  --shadow-xs: 0 1px 2px rgba(21, 24, 28, 0.06);
+  --shadow-sm: 0 1px 3px rgba(21, 24, 28, 0.08), 0 1px 2px rgba(21, 24, 28, 0.04);
+  --shadow-md: 0 4px 8px -2px rgba(21, 24, 28, 0.08), 0 2px 4px -2px rgba(21, 24, 28, 0.05);
+  --shadow-lg: 0 12px 24px -6px rgba(21, 24, 28, 0.12), 0 4px 8px -4px rgba(21, 24, 28, 0.06);
+  --shadow-focus: 0 0 0 3px var(--color-focus-ring);
+  --shadow-focus-danger: 0 0 0 3px var(--color-danger-border);
+
+  /* ------------------------------------------------------------------------
+     Sizing & layout
+     ------------------------------------------------------------------------ */
+  --border-width: 1px;
+
+  --control-height-sm: 2rem;     /* 32px */
+  --control-height-md: 2.25rem;  /* 36px */
+  --control-height-lg: 2.75rem;  /* 44px */
+
+  --icon-sm: 1rem;     /* 16px */
+  --icon-md: 1.25rem;  /* 20px */
+  --icon-xl: 3rem;     /* 48px */
+
+  --sidebar-width:   15rem;  /* 240px */
+  --field-min-width: 18rem;  /* 288px — flexible toolbar field */
+  --measure-narrow:  28rem;  /* 448px — empty states, short copy */
+  --content-max:     90rem;  /* 1440px */
+  --topbar-height:   3.5rem; /* 56px */
+
+  /* ------------------------------------------------------------------------
+     Motion
+     ------------------------------------------------------------------------ */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ------------------------------------------------------------------------
+     Layering
+     ------------------------------------------------------------------------ */
+  --z-sticky:  10;
+  --z-sidebar: 20;
+}

@@ -4,13 +4,13 @@ Read this reference when structuring dashboards, cards, tables, navigation bars,
 
 ## Conventions and Structure
 
-### HIER-01: Default to Platform Conventions Over Novelty `[DMMT-C03-01, DMMT-C03-07]`
+### Default to Platform Conventions Over Novelty
 - **IF** designing standard UI controls or page placement (logo top-left in LTR layouts, nav top/left, native inputs, tabs, scrollbars) **→ THEN** reuse established web/OS conventions (standard buttons, text inputs, tabs, selects, native scrollbars) so users recognize them at a glance. Innovate when you know you have a better idea; otherwise use the convention.
 - **IF** strict internal consistency hurts comprehension **→ THEN** introduce a slight inconsistency whenever it delivers a **significant** clarity gain (*clarity trumps consistency*).
 - **Anti-pattern:** Reinventing basic controls for visual originality or defending confusing layouts with "it keeps the design system consistent."
 - **When NOT to apply:** Introduce a novel pattern only if it is either (a) instantly self-evident with zero learning curve, or (b) adds enough practical value to outweigh a small learning curve.
 
-### HIER-02: Encode Structure via Prominence, Grouping, and Nesting `[DMMT-C03-02]`
+### Encode Structure via Prominence, Grouping, and Nesting
 - **IF** laying out a screen with multiple content levels **→ THEN** express relationships visually before users read a word:
   1. **Prominence:** Make higher-priority elements larger, bolder, higher-contrast, surrounded by more whitespace, or closer to the top.
   2. **Grouping:** Place logically related items in shared containers, consistent styles, or under a shared heading.
@@ -18,14 +18,14 @@ Read this reference when structuring dashboards, cards, tables, navigation bars,
 - **Anti-pattern:** A full-width subsection header stretching across both the main sidebar navigation and the content panel, falsely implying global sections belong to that subsection.
 - **Contrast:** `Bad: <header>Computer Books</header> spanning above sidebar [Books, Music, Movies] and main list → Good: Sidebar sits independently; Computer Books header spans only the right-hand book cards.`
 
-### HIER-03: Partition Screens Into Clearly Defined Functional Zones `[DMMT-C03-06]`
+### Partition Screens Into Clearly Defined Functional Zones
 - **IF** composing a dense dashboard, catalog, or editorial page **→ THEN** divide the viewport into visually distinct regions (using a layout grid, surface contrast, cards, or separators) so users instantly decide which zones to focus on and which to safely ignore. Users decide this in their first glances and rarely look at the other parts again; banner blindness is the extreme case.
 - **IF** auditing zone clarity **→ THEN** run the *$25,000 Pyramid* check: point to each screen region and verify a user can label its role immediately ("Navigation", "What I can do here", "Main content", "Promotions").
 - **Anti-pattern:** Blending navigation, editorial content, secondary widgets, and ads into one uniform grid where users must read text to separate functional zones.
 
 ## Visual Hierarchy and Emphasis
 
-### HIER-04: Establish Deliberate Visual Hierarchy Before Styling `[RUI-C02-01]`
+### Establish Deliberate Visual Hierarchy Before Styling
 
 - **Trigger:** Designing information-dense screens (dashboards, financial tables, overview panels) or refactoring a cluttered UI.
 - **Rule (IF → THEN):**
@@ -36,7 +36,7 @@ Read this reference when structuring dashboards, cards, tables, navigation bars,
   - *Good:* Bold active `Dashboard` + grey inactive links, blue KPI banner with large white values + subtle uppercase labels, pill active tab, stacked bold ticker over muted description, and neutral outline row buttons.
 - **Audit check:** Without altering palette or grid, can a viewer identify the primary metric/state within 2 seconds while supporting UI recedes? (`Yes`/`No`)
 
-### HIER-05: Control Text Hierarchy with Weight and Color, Not Size Alone `[RUI-C02-02]`
+### Control Text Hierarchy with Weight and Color, Not Size Alone
 
 - **Trigger:** Styling titles, prices, descriptions, dates, review counts, and footnotes in cards or lists.
 - **Rule (IF → THEN):**
@@ -50,7 +50,7 @@ Read this reference when structuring dashboards, cards, tables, navigation bars,
   - *Good:* Title `24px/700` dark (`hsl(202, 57%, 15%)`), price `18px/700` dark, description + `per person*` `18px/400` grey (`hsl(201, 23%, 34%)`), reviews + footnote `16px/400` light grey (`hsl(203, 15%, 47%)`).
 - **Audit check:** Does text hierarchy rely on at most 3 text colors and 2 weights (`400/500` and `600/700`) with zero UI text below weight `400`? (`Yes`/`No`)
 
-### HIER-06: Emphasize by De-Emphasizing Competing Elements `[RUI-C02-03]`
+### Emphasize by De-Emphasizing Competing Elements
 
 - **Trigger:** An active navigation item or primary content panel fails to stand out even after receiving accent color or highlight styling.
 - **Rule (IF → THEN):**
@@ -62,7 +62,7 @@ Read this reference when structuring dashboards, cards, tables, navigation bars,
   - *Good:* Medium-grey inactive links letting purple `Orders` pop immediately; bare stepper directly on page background yielding focus to `Your Itinerary`.
 - **Audit check:** Were competing neighbors softened (muted text color or removed container fill) instead of over-decorating the target? (`Yes`/`No`)
 
-### HIER-07: Eliminate Visual Noise ("Guilty Until Proven Innocent") `[DMMT-C03-03]`
+### Eliminate Visual Noise ("Guilty Until Proven Innocent")
 - **IF** reviewing any completed screen or component **→ THEN** assume every border, badge, icon, divider, promotional box, and decorative cue is visual noise until it proves an active contribution to the user's task; delete anything that fails the test.
 - **IF** diagnosing a noisy page **→ THEN** name which of the three kinds of noise is present:
   1. **Shouting:** everything clamors for attention (exclamation points, many typefaces, bright colors, auto-playing slideshows, pop-ups) because nobody decided what is most important.
@@ -70,7 +70,7 @@ Read this reference when structuring dashboards, cards, tables, navigation bars,
   3. **Clutter:** simply too much stuff, giving a low signal-to-noise ratio.
 - **Anti-pattern:** Keeping low-value widgets, redundant borders, or competing callouts on screen "just in case" someone needs them.
 
-### HIER-08: Treat Read-Only Data Labels as a Last Resort `[RUI-C02-04]`
+### Treat Read-Only Data Labels as a Last Resort
 
 - **Trigger:** Presenting read-only database records in profile cards, product/real-estate listings, KPI dashboards, or technical spec sheets.
 - **Rule (IF → THEN):** Apply this priority order before rendering `Label: Value` pairs:
@@ -82,7 +82,7 @@ Read this reference when structuring dashboards, cards, tables, navigation bars,
 - **When NOT to apply:** Never apply this rule to interactive form controls (`<input>`, `<select>`, `<textarea>`)—forms require labels for accessibility. Retain labels on KPI dashboards and dense technical spec tables where scannability depends on them.
 - **Audit check:** Is every visible read-only label strictly necessary (not inferable by format/context or combinable into a phrase) and weighted properly against its value? (`Yes`/`No`)
 
-### HIER-09: Separate Visual Hierarchy from Semantic Document Hierarchy `[RUI-C02-05]`
+### Separate Visual Hierarchy from Semantic Document Hierarchy
 
 - **Trigger:** Styling `h1`–`h6` page titles or section headers inside web application UIs.
 - **Rule (IF → THEN):**
@@ -92,10 +92,10 @@ Read this reference when structuring dashboards, cards, tables, navigation bars,
 - **Contrast (Bad → Good):**
   - *Bad:* `<h1>Manage Account</h1>` styled at `24px` towering over settings tabs and `Profile`.
   - *Good:* Same semantic `<h1>Manage Account</h1>` styled at `16px`, letting tabs and active form fields lead.
-- **When NOT to apply:** This applies to section titles that act like labels. A **page name** still has to be spotted effortlessly: it frames the page's unique content and is usually its most prominent heading (`NAV-05`, `[DMMT-C06-05]`).
+- **When NOT to apply:** This applies to section titles that act like labels. A **page name** still has to be spotted effortlessly: it frames the page's unique content and is usually its most prominent heading.
 - **Audit check:** Are `h1`–`h6` visual styles decoupled from browser default document sizes and calibrated to UI task priority? (`Yes`/`No`)
 
-### HIER-10: Balance Visual Weight (Surface Area) with Contrast `[RUI-C02-06]`
+### Balance Visual Weight (Surface Area) with Contrast
 
 - **Trigger:** Placing heavy icons (especially solid icons) next to regular text, or tuning subtle `1px` dividers.
 - **Rule (IF → THEN):**
@@ -106,7 +106,7 @@ Read this reference when structuring dashboards, cards, tables, navigation bars,
 
 ## Actions and Affordances
 
-### HIER-11: Action Pyramid and Two-Step Destructive Flows `[RUI-C02-07, RUI-C02-08]`
+### Action Pyramid and Two-Step Destructive Flows
 
 - **Trigger:** Any card, toolbar, form footer, or screen offering two or more clickable actions, including destructive actions.
 - **Rule (IF → THEN):**
@@ -121,7 +121,7 @@ Read this reference when structuring dashboards, cards, tables, navigation bars,
   - *Good:* Tertiary link `Delete Listing`, low-contrast secondary `Edit`, solid primary `Publish`; clicking destructive action opens `Deactivate account` confirmation with tertiary `Cancel` + solid red primary `Deactivate`.
 - **Audit check:** Does each page have one clear primary action (secondary and tertiary actions visibly downgraded), with non-primary destructive actions downgraded until confirmation? (`Yes`/`No`)
 
-### HIER-12: Make Clickability and Input Boundaries Unmistakable `[DMMT-C01-04, DMMT-C03-08, DMMT-C10-02]`
+### Make Clickability and Input Boundaries Unmistakable
 - **IF** rendering interactive controls **→ THEN** use the cues users scan for—**shape** (buttons, tabs), **location** (e.g., in a menu bar), and **formatting** (color, underlining)—so nobody spends a millisecond wondering whether something is clickable:
   - Buttons use clear filled or bordered styles, never plain unstyled text next to static labels.
   - Editable inputs keep a visible border so their editable boundary is obvious before focus; the border is the affordance.
@@ -129,17 +129,17 @@ Read this reference when structuring dashboards, cards, tables, navigation bars,
 - **Anti-pattern:** Borderless inputs that look like plain text until clicked, or blue non-clickable headings that mimic text links.
 - **Contrast:** `Bad: Plain black text "Report" beside static labels → Good: Bordered/filled <Button>Report</Button> with unmistakable interactive boundary.`
 
-### HIER-13: Eliminate Hover-Only Cues and Protect Flat UI Distinctions `[DMMT-C10-02]`
+### Eliminate Hover-Only Cues and Protect Flat UI Distinctions
 - **IF** designing for touch screens or responsive web **→ THEN** assume **no cursor and no hover**; replace hover-only tooltips, hover-revealed actions, hover-based clickability cues, and hover-triggered dropdown menus with visible tappable controls, inline hints, or explicit tap-triggered menus.
 - **IF** using minimalist/flat styling **→ THEN** use every remaining dimension (container shape + position + typography + contrast) to compensate for the distinctions flat design removes, so buttons never visually match static section headers or plain labels.
 - **Anti-pattern:** Identical flat gray bars used for both a heading ("I'M A HEADING") and a button ("I'M A BUTTON"), or critical actions hidden until mouseover.
 
-### HIER-14: Differentiate Visited vs. Unvisited Links `[DMMT-C13-01]`
+### Differentiate Visited vs. Unvisited Links
 - **IF** rendering text links (content lists, search results, documentation) **→ THEN** keep `:visited` links a noticeably different color from unvisited ones—any colors work as long as the difference is noticeable—so users can see which options they already tried. Browsers track this by URL, so it also reveals when two differently worded links lead to the same page.
 - **Anti-pattern:** Resetting `:visited` links to the exact same color as unvisited links.
 - **Scope:** The rule is about text links; buttons and persistent navigation items are not text links.
 
-## Quick-Reference: Action Hierarchy Matrix `[RUI-C02-07, RUI-C02-08]`
+## Quick-Reference: Action Hierarchy Matrix
 
 | Action Tier | Main Screen Style | Non-Primary Destructive | Confirmation Dialog |
 | :--- | :--- | :--- | :--- |
